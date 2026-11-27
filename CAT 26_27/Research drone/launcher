@@ -1,0 +1,73 @@
+#%%
+import numpy as np
+import math
+import matplotlib.pyplot as plt
+
+# --- INPUT PARAMETERS ---
+mass_kg = 4                # Drone MTOW (kg)
+target_velocity_ms = 20    # Exit velocity (m/s)
+stroke_length_m = 1        # Tailboom length / stroke (m)
+boom_id_mm = 18            # Tailboom inner diameter (mm)
+num_booms = 2              # Number of tailbooms
+launch_angle_deg = 15      # Launch rail angle above horizontal (degrees)
+loss_factor = 1.7          # Multiplier for flow losses, adiabatic cooling & friction
+
+# Scuba tank parameters (for shot count estimate)
+tank_volume_l = 12         # Physical water volume of scuba tank (L)
+tank_fill_bar = 200        # Initial tank pressure (bar)
+
+# --- CALCULATIONS ---
+g = 9.81
+theta_rad = math.radians(launch_angle_deg)
+
+# 1. Required Energy (Kinetic + Potential)
+ke_j = 1/2 * mass_kg * target_velocity_ms ** 2
+pe_j = mass_kg * g * stroke_length_m * math.sin(theta_rad)
+total_energy_j = ke_j + pe_j
+
+# 2. Piston Area
+radius_m = (boom_id_mm / 1000) / 2
+total_area_m2 = num_booms * math.pi * (radius_m ** 2)
+
+# 3. Force & Pressure
+avg_force_n = total_energy_j / stroke_length_m
+ideal_pressure_pa = avg_force_n / total_area_m2
+ideal_pressure_bar = ideal_pressure_pa / 1e5
+
+real_pressure_bar = ideal_pressure_bar * loss_factor
+
+# 4. Kinematics (assuming constant average acceleration)
+accel_ms2 = (target_velocity_ms ** 2) / (2.0 * stroke_length_m)
+accel_g = accel_ms2 / g
+launch_time_ms = (target_velocity_ms / accel_ms2) * 1000
+
+# 5. Air Consumption & Scuba Tank Capacity
+swept_volume_l = total_area_m2 * stroke_length_m * 1000
+free_air_per_shot_l = swept_volume_l * (real_pressure_bar + 1)
+usable_tank_air_l = tank_volume_l * (tank_fill_bar - real_pressure_bar)
+est_shots = int(usable_tank_air_l // free_air_per_shot_l)
+
+# --- OUTPUT ---
+print(f"Total Energy Required : {total_energy_j:.1f} J (KE: {ke_j:.1f} J, PE: {pe_j:.1f} J)")
+print(f"Total Piston Area     : {total_area_m2 * 1e4:.2f} cm^2")
+print(f"Average Launch Force  : {avg_force_n:.1f} N")
+print(f"Ideal Pressure        : {ideal_pressure_bar:.2f} bar")
+print(f"Est. Real Pressure    : {real_pressure_bar:.2f} bar [at {loss_factor}x loss factor]")
+print(f"Acceleration          : {accel_ms2:.1f} m/s^2 ({accel_g:.1f} G)")
+print(f"Launch Duration       : {launch_time_ms:.1f} ms")
+print(f"Swept Boom Volume     : {swept_volume_l:.3f} L ({free_air_per_shot_l:.1f} L free air/shot)")
+print(f"Est. Shots per Tank   : ~{est_shots} shots")
+
+avg_acceleration = avg_force_n / mass_kg
+
+t_list = np.linspace(0, launch_time_ms, 100)
+x_list = np.zeros(100)
+
+for i in range(len(t_list)):
+    x_list[i] = 1/2 * avg_acceleration * (t_list[i] / 1000)**2
+    
+print(x_list)
+
+plt.figure()
+plt.plot(t_list, x_list)
+plt.show()
