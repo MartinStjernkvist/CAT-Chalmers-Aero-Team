@@ -6,19 +6,15 @@ import matplotlib.pyplot as plt
 import parameters_v4 as cfg
 import prop_sizing_v4 as ps
 
-TWIN_EXTRA_MASS = 0.2       # extra mass for 2nd motor, ESC, and wiring [kg]
+TWIN_EXTRA_MASS = 0.2   # extra mass for 2nd motor, ESC, and wiring [kg]
 FONT_SIZE = 12
 
-# (diameter [in], pitch [in], motor name) or None to auto-pick via run_sizing()
-# CONFIGS = {
-#     # 1: (11, 10, "X3520 880"),
-#     # 2: (10, 10, "AT2814 900"),
-#     1: (13, 10, "X3520 880")
-# }
+CONFIGS = {
+    1: (11, 10, "X3520 880"),
+    # 2: (13, 10, "AT2814 900"), 
+    # 1: (16, 15, "X3520 720")
+}
 
-# Each case can be a wind float [m/s] or a dict with optional keys:
-#   wind [m/s] (+ = tailwind out / headwind home), wind_out, wind_home,
-#   extra_mass [kg], loiter_min [min]
 CASES = {
     "Calm air\n(0 m/s)":                    dict(wind=0.0),
     "Moderate wind\n(+8 m/s home)":         dict(wind=8.0),
@@ -105,7 +101,8 @@ def main():
     ax.set_ylabel("Mission energy [Wh]")
     ax.set_title(f"Mission energy across scenarios: {dist_km:.0f} km out + {loiter_min:.0f} min loiter + return\n"
                  f"{cfg.CELLS_SERIES}S{cfg.CELLS_PARALLEL}P battery ({cfg.PACK_ENERGY:.0f} Wh nominal)")
-    ax.set_ylim(0, max(cfg.PACK_ENERGY, np.nanmax([bars[1], bars[2]])) * 1.25)
+    # ax.set_ylim(0, max(cfg.PACK_ENERGY, np.nanmax([bars[1], bars[2]])) * 1.25)
+    ax.set_ylim(0, max(cfg.PACK_ENERGY, np.nanmax(list(bars.values()))) * 1.25)
     ax.legend(loc="upper left")
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()

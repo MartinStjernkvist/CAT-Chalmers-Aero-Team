@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import parameters_v4 as cfg
 import prop_sizing_v4 as ps
 
-D, P, motor = 11, 9, cfg.MOTORS["X3525 650"]
+D, P, motor = 13, 10, cfg.MOTORS["X3520 880"]
 speeds = np.arange(14, 41, 1.0)
 
 p_aero, p_elec = [], []

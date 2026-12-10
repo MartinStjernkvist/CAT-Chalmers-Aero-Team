@@ -4,10 +4,6 @@ import itertools
 import numpy as np
 import parameters_v4 as cfg
 
-# =====================================================================================
-# AERODYNAMICS & PROPULSION MODELS
-# =====================================================================================
-
 def drag_area(V):
     """Parasitic drag area CdA [m2] at airspeed V."""
     reynolds = cfg.RHO * V * cfg.MAC / cfg.MU_AIR
@@ -62,8 +58,6 @@ def propeller(D, P, rpm, V, n_blades=2, n_sections=30):
         tip_loss = 2 / np.pi * np.arccos(np.exp(-n_blades * (R - r) / (2 * r * np.maximum(np.sin(phi), 1e-3))))
         a_new = solidity * c_thrust / (4 * tip_loss * np.sin(phi) ** 2 - solidity * c_thrust + 1e-9)
         a_swirl_new = solidity * c_torque / (4 * tip_loss * np.sin(phi) * np.cos(phi) + solidity * c_torque)
-        # a = 0.7 * a + 0.3 * np.clip(a_new, -0.5, 2.0)
-        # a_swirl = 0.7 * a_swirl + 0.3 * np.clip(a_swirl_new, -0.5, 0.5)
         a_next = 0.7 * a + 0.3 * np.clip(a_new, -0.5, 2.0)
         a_swirl = 0.7 * a_swirl + 0.3 * np.clip(a_swirl_new, -0.5, 0.5)
         if np.max(np.abs(a_next - a)) < 1e-5:
@@ -269,7 +263,7 @@ def explain(D, P, motor_name, title):
     print(f"\n{'=' * 74}\n{title}: {D:g}x{P:g} + {motor_name} ({cfg.N_MOTORS} motor(s))\n{'=' * 74}")
     print(f"{'Metric':<30}" + "".join(f"{n:>10}" for n in names))
     print(f"Stall speed: {v_stall:.1f} m/s | Launch thrust ({cfg.V_BATT_MIN:.1f} V): {cfg.N_MOTORS * r['t_max']:.1f} N "
-          f"({r['margin']:.2f}x climb) | Peak current ({cfg.V_BATT_MAX:.1f} V): {r['i_full']:.0f} A/motor, {r['i_batt']:.0f} A batt")
+          f"({r['margin']:.2f}x climb) | Peak current ({cfg.V_BATT_MIN:.1f} V): {r['i_full']:.0f} A/motor, {r['i_batt']:.0f} A batt")
     rows = [
         ("Airspeed [m/s]",          [p["V"] for p in ph], ".1f"),
         ("Duration [min]",          [p["duration"] / 60 for p in ph], ".1f"),

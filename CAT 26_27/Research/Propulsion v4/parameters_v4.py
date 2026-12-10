@@ -30,8 +30,6 @@ CELLS_PARALLEL = 3      # P: cells in parallel
 CELL_ENERGY = 36.04     # energy per cell [Wh]
 V_CELL_MIN = 3.2        # loaded cell voltage late in flight [V]
 V_CELL_MAX = 4.15       # loaded cell voltage on a fresh pack at launch [V]
-CELL_PULSE_CURRENT = 30 # max current per cell for <= 30 s [A]
-USABLE_FRACTION = 0.8   # usable share of pack energy
 V_CELL_MIN = 3.2        # loaded cell voltage late in flight [V]
 CELL_PULSE_CURRENT = 30 # max current per cell for <= 30 s [A]
 USABLE_FRACTION = 0.8   # usable share of pack energy
@@ -46,8 +44,8 @@ P_AVIONICS = 15         # avionics payload power [W]
 ESC_MAX_CURRENT = 80    # current rating per ESC [A]
 
 # --- Propellers to test [inch] ---
-DIAMETERS = [9, 10, 11, 12, 13]
-PITCHES = [6, 7, 8, 9, 10]
+DIAMETERS = [12, 13, 14, 15, 16, 17, 18, 19]
+PITCHES = [8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 # --- Mission ---
 # Positive WIND = tailwind out, headwind home.
@@ -63,13 +61,15 @@ PHASES = [
 # --- Propeller BEM calibration (fitted to UIUC wind-tunnel data) ---
 LIFT_SLOPE = 5.7
 ALPHA_STALL = np.deg2rad(11)
-# ALPHA_STALL = 0.191986  # 11 deg in rad
 CD_0, CD_2 = 0.007384, 0.06641
 RE_REF, RE_EXP = 1.4e5, -0.5
 CHORD_SCALE = 1.133
 ALPHA_0 = -0.01972
 
 SHOW_CONFIG = None      # e.g. (11, 9, "X3520 880"), or None for recommended
+
+# --- Feasibility & ranking ---
+LAUNCH_THRUST_MARGIN = 1.0
 
 # ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 # Constants or not that adjustable
@@ -106,7 +106,6 @@ MOTORS = {
 }
 
 # --- Feasibility & ranking ---
-LAUNCH_THRUST_MARGIN = 1.1
 THROTTLE_MAX_CRUISE = 0.85
 V_OPT_STEP = 1.0            # airspeed search step [m/s] when a phase has V=None
 V_OPT_MAX = 40.0            # max airspeed considered when optimizing phase V [m/s]
