@@ -27,6 +27,9 @@ OEI_DRAG_FACTOR = 1.15        # +15% yaw-trim drag penalty in OEI
 # --- Battery ---
 CELLS_SERIES = 4        # S: cells in series
 CELLS_PARALLEL = 3      # P: cells in parallel
+# CELLS_SERIES = 6        # S: cells in series
+# CELLS_PARALLEL = 2      # P: cells in parallel
+
 CELL_ENERGY = 36.04     # energy per cell [Wh]
 V_CELL_MIN = 3.2        # loaded cell voltage late in flight [V]
 V_CELL_MAX = 4.15       # loaded cell voltage on a fresh pack at launch [V]
@@ -44,8 +47,8 @@ P_AVIONICS = 15         # avionics payload power [W]
 ESC_MAX_CURRENT = 80    # current rating per ESC [A]
 
 # --- Propellers to test [inch] ---
-DIAMETERS = [12, 13, 14, 15, 16, 17, 18, 19]
-PITCHES = [8, 9, 10, 11, 12, 13, 14, 15, 16]
+DIAMETERS = [12, 13, 14, 15, 16, 17, 18, 19, 20]
+PITCHES = [10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 # --- Mission ---
 # Positive WIND = tailwind out, headwind home.
@@ -103,6 +106,14 @@ MOTORS = {
     "X3520 880":   (880,  0.015,  2.0,  84, 4),
     "AT3530 580":  (580,  0.018,  1.9,  65, 6),
     "X3525 650":   (650,  0.0152, 1.6,  90, 6),
+    "AT4120 500":  (500,  0.021,  1.4,  65, 6),
+    "AT4120 560":  (560,  0.017,  1.6,  70, 6),
+    "AT4125 450":  (450,  0.023,  1.3,  65, 6),
+    "AT4125 540":  (540,  0.016,  1.7,  75, 6),
+    "AT4130 380":  (380,  0.026,  1.2,  70, 8),
+    "AT4130 450":  (450,  0.019,  1.5,  80, 6),
+    "X4120 465":   (465,  0.024,  1.3,  60, 6),
+    "X4130 380":   (380,  0.025,  1.2,  75, 8)
 }
 
 # --- Feasibility & ranking ---
