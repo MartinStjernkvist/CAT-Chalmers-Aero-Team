@@ -1,6 +1,4 @@
 #%%
-import matplotlib.pyplot as plt
-from pathlib import Path
 import numpy as np
 
 # ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -9,11 +7,11 @@ import numpy as np
 
 # --- Wing ---
 SPAN = 2.8              # wingspan [m]
-WING_AREA = 0.44        # projected wing area [m2]
+A_WING = 0.44        # projected wing area [m2]
 MAC = 0.2               # mean aerodynamic chord [m]
 THICKNESS_RATIO = 0.1   # max thickness / chord
-OSWALD = 0.80           # Oswald span efficiency
-CL_MAX = 0.9            # max lift coefficient (stall warning only)
+E_OSWALD = 0.8            # Oswald span efficiency
+C_L_MAX = 0.9            # max lift coefficient (stall warning only)
 S_WET = 0.9             # wetted area [m2]
 DRAG_MISC = 1.1         # +10% for interference, motor, antennas, gaps
 
@@ -21,30 +19,30 @@ DRAG_MISC = 1.1         # +10% for interference, motor, antennas, gaps
 N_MOTORS = 1
 EXTRA_CDA_PER_MOTOR = 0.0004  # drag area per extra motor nacelle/mount [m2]
 REQUIRE_ONE_MOTOR_OUT = True  # when N_MOTORS > 1, require safe flight on one motor
-OEI_SPEED = 23.0              # airspeed to hold on one motor [m/s]
+OEI_SPEED = 23                # airspeed to hold on one motor [m/s]
 OEI_DRAG_FACTOR = 1.15        # +15% yaw-trim drag penalty in OEI
 
 # --- Battery ---
 CELLS_SERIES = 4        # S: cells in series
 CELLS_PARALLEL = 3      # P: cells in parallel
-# CELLS_SERIES = 6        # S: cells in series
-# CELLS_PARALLEL = 2      # P: cells in parallel
+# CELLS_SERIES = 6      # S: cells in series
+# CELLS_PARALLEL = 2    # P: cells in parallel
 
 CELL_ENERGY = 36.04     # energy per cell [Wh]
-V_CELL_MIN = 3.2        # loaded cell voltage late in flight [V]
-V_CELL_MAX = 4.15       # loaded cell voltage on a fresh pack at launch [V]
-V_CELL_MIN = 3.2        # loaded cell voltage late in flight [V]
-CELL_PULSE_CURRENT = 30 # max current per cell for <= 30 s [A]
-USABLE_FRACTION = 0.8   # usable share of pack energy
+U_CELL_MIN = 3.2        # loaded cell voltage late in flight [V]
+U_CELL_MAX = 4.15       # loaded cell voltage on a fresh pack at launch [V]
+U_CELL_MIN = 3.2        # loaded cell voltage late in flight [V]
+I_CELL_PULSE = 30 # max current per cell for <= 30 s [A]
+USABLE_BATT = 0.8   # usable share of pack energy
 
-V_BATT_MIN = CELLS_SERIES * V_CELL_MIN
-V_BATT_MAX = CELLS_SERIES * V_CELL_MAX
-PACK_ENERGY = CELLS_SERIES * CELLS_PARALLEL * CELL_ENERGY
-I_LIM_BATTERY = CELL_PULSE_CURRENT * CELLS_PARALLEL
+U_BATT_MIN = CELLS_SERIES * U_CELL_MIN
+U_BATT_MAX = CELLS_SERIES * U_CELL_MAX
+E_PACK = CELLS_SERIES * CELLS_PARALLEL * CELL_ENERGY
+I_LIM_BATT = I_CELL_PULSE * CELLS_PARALLEL
 
 # --- Electronics ---
-P_AVIONICS = 15         # avionics payload power [W]
-ESC_MAX_CURRENT = 80    # current rating per ESC [A]
+P_AVIONICS = 15   # avionics payload power [W]
+I_MAX_ESC = 80    # current rating per ESC [A]
 
 # --- Propellers to test [inch] ---
 DIAMETERS = [12, 13, 14, 15, 16, 17, 18, 19, 20]
@@ -52,7 +50,7 @@ PITCHES = [10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 # --- Mission ---
 # Positive WIND = tailwind out, headwind home.
-WIND = 0
+V_WIND = 0
 
 PHASES = [
     dict(name="sprint", V=35.0, distance=44e3, leg="out"),
@@ -64,29 +62,26 @@ PHASES = [
 # --- Propeller BEM calibration (fitted to UIUC wind-tunnel data) ---
 LIFT_SLOPE = 5.7
 ALPHA_STALL = np.deg2rad(11)
-CD_0, CD_2 = 0.007384, 0.06641
-RE_REF, RE_EXP = 1.4e5, -0.5
+C_D_0 = 0.007384
+C_D_2 = 0.06641
+RE_REF = 1.4e5
+RE_EXP = -0.5
 CHORD_SCALE = 1.133
 ALPHA_0 = -0.01972
 
 SHOW_CONFIG = None      # e.g. (11, 9, "X3520 880"), or None for recommended
 
 # --- Feasibility & ranking ---
-LAUNCH_THRUST_MARGIN = 1.0
+T_LAUNCH_MARGIN = 1
 
 # ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-# Constants or not that adjustable
+# Not that adjustable
 # ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
-INCH = 0.0254       # m
-MU_AIR = 1.81e-5    # dynamic viscosity of air [Pa s]
-G = 9.81                # gravity [m/s2]
-RHO = 1.225             # air density [kg/m3]
-
-MASS = 4                # takeoff mass [kg]
+M = 4            # takeoff mass [kg]
 
 # --- Electronics ---
-ETA_ESC = 0.95          # ESC efficiency
+ETA_ESC = 0.95      # ESC efficiency
 
 # --- Motors: name: (Kv [rpm/V], resistance [ohm], no-load current [A], max current [A], max cells S) ---
 MOTORS = {
@@ -117,10 +112,10 @@ MOTORS = {
 }
 
 # --- Feasibility & ranking ---
-THROTTLE_MAX_CRUISE = 0.85
-V_OPT_STEP = 1.0            # airspeed search step [m/s] when a phase has V=None
-V_OPT_MAX = 40.0            # max airspeed considered when optimizing phase V [m/s]
-THROTTLE_MAX_CLIMB = 0.80
-ENERGY_TOLERANCE = 0.02
+V_OPT_STEP = 1              # airspeed search step [m/s] when a phase has V=None
+V_OPT_MAX = 40              # max airspeed considered when optimizing phase V [m/s]
+THR_MAX_CRUISE = 0.85
+THR_MAX_CLIMB = 0.80
+E_TOLERANCE = 0.02
 ROWS_TO_SHOW = 25
 LAUNCH_PHASE = "climb"

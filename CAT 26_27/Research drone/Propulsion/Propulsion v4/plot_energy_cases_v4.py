@@ -17,20 +17,20 @@ CONFIGS = {
 }
 
 CASES = {
-    "Calm air\n(0 m/s)":                    dict(wind=0.0),
-    "Moderate wind\n(+8 m/s home)":         dict(wind=8.0),
-    "Headwind out\n(-15 m/s)":              dict(wind=-15.0),
-    "Headwind home\n(+15 m/s)":             dict(wind=15.0),
-    "15 m/s headwind\n+ 0.5 kg payload":    dict(wind=15.0, extra_mass=0.5),
+    "Calm air\n(0 m/s)":                    dict(wind=0),
+    "Moderate wind\n(+8 m/s home)":         dict(wind=8),
+    "Headwind out\n(-15 m/s)":              dict(wind=-15),
+    "Headwind home\n(+15 m/s)":             dict(wind=15),
+    "15 m/s headwind\n+ 0.5 kg payload":    dict(wind=15, extra_mass=0.5),
 }
 
 
 def mission_energy(config, case, base_mass, n_motors):
     """Mission energy [Wh] for a case spec, or NaN if thrust/throttle limits are exceeded."""
     spec = {"wind": case} if isinstance(case, (int, float)) else case
-    mass = base_mass + spec.get("extra_mass", 0.0)
-    wind_out = spec.get("wind_out", spec.get("wind", 0.0))
-    wind_home = spec.get("wind_home", spec.get("wind", 0.0))
+    mass = base_mass + spec.get("extra_mass", 0)
+    v_wind_out = spec.get("wind_out", spec.get("wind", 0))
+    v_wind_home = spec.get("wind_home", spec.get("wind", 0))
 
     orig_phases = cfg.PHASES
     try:
@@ -38,14 +38,14 @@ def mission_energy(config, case, base_mass, n_motors):
             cfg.PHASES = copy.deepcopy(orig_phases)
             for p in cfg.PHASES:
                 if p["name"] == "loiter":
-                    p["duration"] = spec["loiter_min"] * 60.0
+                    p["duration"] = spec["loiter_min"] * 60
 
         D, P, motor = config
-        if wind_out == wind_home:
-            points = ps.evaluate_prop(D, P, mass=mass, n_motors=n_motors, wind=wind_out)
+        if v_wind_out == v_wind_home:
+            points = ps.evaluate_prop(D, P, m=mass, n_motors=n_motors, v_wind=v_wind_out)
         else:
-            pts_out = ps.evaluate_prop(D, P, mass=mass, n_motors=n_motors, wind=wind_out)
-            pts_home = ps.evaluate_prop(D, P, mass=mass, n_motors=n_motors, wind=wind_home)
+            pts_out = ps.evaluate_prop(D, P, m=mass, n_motors=n_motors, v_wind=v_wind_out)
+            pts_home = ps.evaluate_prop(D, P, m=mass, n_motors=n_motors, v_wind=v_wind_home)
             if pts_out is None or pts_home is None:
                 return np.nan
             points = {
@@ -55,7 +55,7 @@ def mission_energy(config, case, base_mass, n_motors):
 
         if points is None:
             return np.nan
-        res = ps.evaluate(D, P, motor, points, mass=mass, n_motors=n_motors)
+        res = ps.evaluate(D, P, motor, points, m=mass, n_motors=n_motors)
         return np.nan if any("throttle" in f for f in res["failures"]) else res["energy"]
     finally:
         cfg.PHASES = orig_phases
@@ -63,24 +63,24 @@ def mission_energy(config, case, base_mass, n_motors):
 
 def main():
     plt.rcParams.update({"font.size": FONT_SIZE})
-    usable = cfg.PACK_ENERGY * cfg.USABLE_FRACTION
+    usable = cfg.E_PACK * cfg.USABLE_BATT
     bars, labels = {}, {}
 
     for n in (1, 2):
-        mass = cfg.MASS + (TWIN_EXTRA_MASS if n == 2 else 0.0)
+        m = cfg.M + (TWIN_EXTRA_MASS if n == 2 else 0.0)
         config = CONFIGS.get(n)
         if config is None:
-            results, _, _, rec, _ = ps.run_sizing(mass=mass, n_motors=n, wind=cfg.WIND)
+            results, _, _, rec, _ = ps.run_sizing(m=m, n_motors=n, v_wind=cfg.V_WIND)
             pick = rec or results[0]
             config = (*map(float, pick["prop"].split("x")), pick["motor"])
 
         D, P, motor = config
-        pts = ps.evaluate_prop(D, P, mass=mass, n_motors=n, wind=0.0)
-        fails = ps.evaluate(D, P, motor, pts, mass=mass, n_motors=n)["failures"] if pts else ["unreachable thrust"]
+        pts = ps.evaluate_prop(D, P, m=m, n_motors=n, v_wind=0.0)
+        fails = ps.evaluate(D, P, motor, pts, m=m, n_motors=n)["failures"] if pts else ["unreachable thrust"]
         note = f" (fails: {', '.join(fails)})" if fails else ""
-        labels[n] = f"{n} motor{'s' if n > 1 else ''}: {D:g}x{P:g} + {motor}, {mass:.1f} kg{note}"
+        labels[n] = f"{n} motor{'s' if n > 1 else ''}: {D:g}x{P:g} + {motor}, {m:.1f} kg{note}"
 
-        bars[n] = [mission_energy(config, spec, mass, n) for spec in CASES.values()]
+        bars[n] = [mission_energy(config, spec, m, n) for spec in CASES.values()]
         for case, e in zip(CASES, bars[n]):
             print(f"{labels[n]:<55} {case.replace(chr(10), ' '):<34} {e:6.0f} Wh")
 
@@ -91,19 +91,19 @@ def main():
         b = ax.bar(x + (i - 0.5) * width, bars[n], width, label=labels[n])
         ax.bar_label(b, fmt="%.0f", padding=3, fontsize=FONT_SIZE - 1)
 
-    ax.axhline(cfg.PACK_ENERGY, color="black", linestyle="-", linewidth=1.2,
-               label=f"Nominal capacity ({cfg.PACK_ENERGY:.0f} Wh)")
+    ax.axhline(cfg.E_PACK, color="black", linestyle="-", linewidth=1.2,
+               label=f"Nominal capacity ({cfg.E_PACK:.0f} Wh)")
     ax.axhline(usable, color="red", linestyle="--", linewidth=1.2,
-               label=f"Usable ({cfg.USABLE_FRACTION:.0%}: {usable:.0f} Wh)")
+               label=f"Usable ({cfg.USABLE_BATT:.0%}: {usable:.0f} Wh)")
 
     dist_km = next(p["distance"] for p in cfg.PHASES if p.get("leg") == "out") / 1e3
     loiter_min = next(p["duration"] for p in cfg.PHASES if p["name"] == "loiter") / 60
     ax.set_xticks(x, list(CASES))
     ax.set_ylabel("Mission energy [Wh]")
     ax.set_title(f"Mission energy across scenarios: {dist_km:.0f} km out + {loiter_min:.0f} min loiter + return\n"
-                 f"{cfg.CELLS_SERIES}S{cfg.CELLS_PARALLEL}P battery ({cfg.PACK_ENERGY:.0f} Wh nominal)")
+                 f"{cfg.CELLS_SERIES}S{cfg.CELLS_PARALLEL}P battery ({cfg.E_PACK:.0f} Wh nominal)")
     # ax.set_ylim(0, max(cfg.PACK_ENERGY, np.nanmax([bars[1], bars[2]])) * 1.25)
-    ax.set_ylim(0, max(cfg.PACK_ENERGY, np.nanmax(list(bars.values()))) * 1.25)
+    ax.set_ylim(0, max(cfg.E_PACK, np.nanmax(list(bars.values()))) * 1.25)
     ax.legend(loc="upper left")
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
