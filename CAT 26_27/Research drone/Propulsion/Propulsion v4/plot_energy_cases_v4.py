@@ -6,7 +6,6 @@ import matplotlib.pyplot as plt
 import parameters_v4 as cfg
 import prop_sizing_v4 as ps
 
-TWIN_EXTRA_MASS = 0.2   # extra mass for 2nd motor, ESC, and wiring [kg]
 FONT_SIZE = 12
 
 CONFIGS = {
@@ -28,7 +27,7 @@ CASES = {
 def mission_energy(config, case, base_mass, n_motors):
     """Mission energy [Wh] for a case spec, or NaN if thrust/throttle limits are exceeded."""
     spec = {"wind": case} if isinstance(case, (int, float)) else case
-    mass = base_mass + spec.get("extra_mass", 0)
+    m = base_mass + spec.get("extra_mass", 0)
     v_wind_out = spec.get("wind_out", spec.get("wind", 0))
     v_wind_home = spec.get("wind_home", spec.get("wind", 0))
 
@@ -42,10 +41,10 @@ def mission_energy(config, case, base_mass, n_motors):
 
         D, P, motor = config
         if v_wind_out == v_wind_home:
-            points = ps.evaluate_prop(D, P, m=mass, n_motors=n_motors, v_wind=v_wind_out)
+            points = ps.evaluate_prop(D, P, m=m, n_motors=n_motors, v_wind=v_wind_out)
         else:
-            pts_out = ps.evaluate_prop(D, P, m=mass, n_motors=n_motors, v_wind=v_wind_out)
-            pts_home = ps.evaluate_prop(D, P, m=mass, n_motors=n_motors, v_wind=v_wind_home)
+            pts_out = ps.evaluate_prop(D, P, m=m, n_motors=n_motors, v_wind=v_wind_out)
+            pts_home = ps.evaluate_prop(D, P, m=m, n_motors=n_motors, v_wind=v_wind_home)
             if pts_out is None or pts_home is None:
                 return np.nan
             points = {
@@ -55,7 +54,7 @@ def mission_energy(config, case, base_mass, n_motors):
 
         if points is None:
             return np.nan
-        res = ps.evaluate(D, P, motor, points, m=mass, n_motors=n_motors)
+        res = ps.evaluate(D, P, motor, points, m=m, n_motors=n_motors)
         return np.nan if any("throttle" in f for f in res["failures"]) else res["energy"]
     finally:
         cfg.PHASES = orig_phases
@@ -67,7 +66,7 @@ def main():
     bars, labels = {}, {}
 
     for n in (1, 2):
-        m = cfg.M + (TWIN_EXTRA_MASS if n == 2 else 0.0)
+        m = cfg.M
         config = CONFIGS.get(n)
         if config is None:
             results, _, _, rec, _ = ps.run_sizing(m=m, n_motors=n, v_wind=cfg.V_WIND)
@@ -102,7 +101,6 @@ def main():
     ax.set_ylabel("Mission energy [Wh]")
     ax.set_title(f"Mission energy across scenarios: {dist_km:.0f} km out + {loiter_min:.0f} min loiter + return\n"
                  f"{cfg.CELLS_SERIES}S{cfg.CELLS_PARALLEL}P battery ({cfg.E_PACK:.0f} Wh nominal)")
-    # ax.set_ylim(0, max(cfg.PACK_ENERGY, np.nanmax([bars[1], bars[2]])) * 1.25)
     ax.set_ylim(0, max(cfg.E_PACK, np.nanmax(list(bars.values()))) * 1.25)
     ax.legend(loc="upper left")
     ax.grid(axis="y", alpha=0.3)
