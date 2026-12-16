@@ -15,32 +15,32 @@ rho = 1.225         # Sea-level air density [kg/m^3]
 def drag_area(v):
     """Compute parasitic drag area Cd*A [m^2] using turbulent flat-plate skin friction."""
     Re = rho * v * cfg.MAC / mu_air
-    cf = 0.455 / np.log10(Re) ** 2.58
-    form_factor = 1 + 2 * cfg.THICKNESS_RATIO + 100 * cfg.THICKNESS_RATIO ** 4
+    cf = 0.455 / np.log10(Re)**2.58
+    form_factor = 1 + 2 * cfg.THICKNESS_RATIO + 100 * cfg.THICKNESS_RATIO**4
     return cf * form_factor * cfg.S_WET * cfg.DRAG_MISC
 
 
 def load_factor(v, turn_radius=None):
-    """Compute aerodynamic load factor n = 1/cos(bank) for a coordinated turn."""
-    return np.hypot(1, v ** 2 / (g * turn_radius)) if turn_radius else 1
+    """Compute aerodynamic load factor n = 1/cos(bank) for a turn."""
+    return np.hypot(1, v**2 / (g * turn_radius)) if turn_radius else 1
 
 
 def drag(v, turn_radius=None, m=cfg.M, n_motors=cfg.N_MOTORS):
     """Compute total airframe drag [N] (parasitic + bank-adjusted induced drag)."""
-    q = 0.5 * rho * v ** 2
+    q = 0.5 * rho * v**2
     n_load = load_factor(v, turn_radius)
     F_parasitic = q * (drag_area(v) + cfg.EXTRA_CDA_PER_MOTOR * (n_motors - 1))
-    F_induced = (n_load * m * g) ** 2 / (q * pi * cfg.SPAN ** 2 * cfg.E_OSWALD)
+    F_induced = (n_load * m * g)**2 / (q * pi * cfg.SPAN**2 * cfg.E_OSWALD)
     return F_parasitic + F_induced
 
 
 def required_thrust(v, climb_deg=0, turn_radius=None, m=cfg.M, n_motors=cfg.N_MOTORS):
-    """Compute total aircraft thrust [N] required for climb, turn, or level flight."""
+    """Compute total aircraft thrust required for climb, turn, or level flight."""
     return drag(v, turn_radius, m, n_motors) + m * g * np.sin(np.radians(climb_deg))
 
 
 def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
-    """Solve Blade Element Momentum (BEM) equations for thrust [N] and torque [Nm]."""
+    """Solve Blade Element Momentum equations for thrust and torque."""
     scalar = np.ndim(RPM) == 0
     RPM = np.atleast_1d(np.asarray(RPM, dtype=float))[:, None]
     R = D * inch / 2
@@ -68,8 +68,8 @@ def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
         C_l_max = cfg.LIFT_SLOPE * cfg.ALPHA_STALL
         C_l = w * np.clip(cfg.LIFT_SLOPE * alpha_eff, -C_l_max, C_l_max) + (1 - w) * np.sin(2 * alpha)
         Re = rho * np.hypot(v_axial, v_tang) * chord / mu_air
-        C_d = (cfg.C_D_0 + cfg.C_D_2 * np.minimum(C_l ** 2, C_l_max ** 2)) * (Re / cfg.RE_REF) ** cfg.RE_EXP \
-             + (1 - w) * 2 * np.sin(alpha) ** 2
+        C_d = (cfg.C_D_0 + cfg.C_D_2 * np.minimum(C_l**2, C_l_max**2)) * (Re / cfg.RE_REF)**cfg.RE_EXP \
+             + (1 - w) * 2 * np.sin(alpha)**2
 
         # Project section lift/drag into thrust and torque directions
         C_T = C_l * np.cos(phi) - C_d * np.sin(phi)
@@ -77,7 +77,7 @@ def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
 
         # Apply Prandtl tip-loss correction and under-relaxed momentum update
         tip_loss = 2 / pi * np.arccos(np.exp(-n_blades * (R - r) / (2 * r * np.maximum(np.sin(phi), 1e-3))))
-        a_new = sigma * C_T / (4 * tip_loss * np.sin(phi) ** 2 - sigma * C_T + 1e-9)
+        a_new = sigma * C_T / (4 * tip_loss * np.sin(phi)**2 - sigma * C_T + 1e-9)
         a_swirl_new = sigma * C_tau / (4 * tip_loss * np.sin(phi) * np.cos(phi) + sigma * C_tau)
         a_next = 0.7 * a + 0.3 * np.clip(a_new, -0.5, 2)
         a_swirl = 0.7 * a_swirl + 0.3 * np.clip(a_swirl_new, -0.5, 0.5)
@@ -88,7 +88,7 @@ def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
         a = a_next
 
     # Integrate elemental thrust and torque across blade span
-    w_rel_sq = (v * (1 + a)) ** 2 + (omega * r * (1 - a_swirl)) ** 2
+    w_rel_sq = (v * (1 + a))**2 + (omega * r * (1 - a_swirl))**2
     T = np.sum(0.5 * rho * w_rel_sq * n_blades * chord * C_T, axis=1) * dr
     tau = np.sum(0.5 * rho * w_rel_sq * n_blades * chord * C_tau * r, axis=1) * dr
     return (T[0], tau[0]) if scalar else (T, tau)
@@ -97,18 +97,18 @@ def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
 _CURVES = {}
 
 
-def prop_curve(D, P, V):
-    """Cached (rpm, thrust, torque) arrays at airspeed V (skipping windmilling RPMs)."""
-    key = (D, P, V, rho, cfg.CHORD_SCALE, cfg.ALPHA_0, cfg.C_D_0, cfg.C_D_2)
+def prop_curve(D, P, v):
+    """Cached arrays at airspeed V."""
+    key = (D, P, v, rho, cfg.CHORD_SCALE, cfg.ALPHA_0, cfg.C_D_0, cfg.C_D_2)
     if key not in _CURVES:
-        RPM_min = max(500, np.floor(30 * V / (P * inch) / 100) * 100)
+        RPM_min = max(500, np.floor(30 * v / (P * inch) / 100) * 100)
         RPM = np.arange(RPM_min, 25001, 100)
-        _CURVES[key] = (RPM, *propeller(D, P, RPM, V))
+        _CURVES[key] = (RPM, *propeller(D, P, RPM, v))
     return _CURVES[key]
 
 
 def prop_operating_point(D, P, v, T_input):
-    """Return (rpm, torque) giving `T_input` at airspeed `v`, or (None, None) if unreachable."""
+    """Return (rpm, torque) giving T_input at airspeed v, or (None, None) if unreachable."""
     RPM, T, Q = prop_curve(D, P, v)
     if T_input < T[0] or T_input > T[-1]:
         return None, None
@@ -381,3 +381,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# %%
