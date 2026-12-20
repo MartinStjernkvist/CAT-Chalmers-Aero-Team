@@ -228,7 +228,7 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
     motor = cfg.MOTORS[motor_name]
     motor_burst_lim = min(motor[3], cfg.I_MAX_ESC)
     motor_cont_lim = min(cfg.I_CONT_FRACTION * motor[3], cfg.I_MAX_ESC)
-    I_batt_cont_lim = cfg.I_CELL_CONT * cfg.CELLS_PARALLEL
+    I_batt_cont_lim = cfg.I_CELL_CONTINOUS * cfg.CELLS_PARALLEL
     I_batt_pulse_lim = cfg.I_CELL_PULSE * cfg.CELLS_PARALLEL
     P_avionics_batt = cfg.P_AVIONICS /cfg.ETA_BEC
     wind_oh = cfg.LOITER_WIND_OVERHEAD

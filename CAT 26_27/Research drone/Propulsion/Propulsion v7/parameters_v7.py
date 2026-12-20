@@ -4,6 +4,7 @@ import numpy as np
 # ==============================================================================
 # AIRFRAME & PROPULSION ARCHITECTURE
 # ==============================================================================
+M = 4
 
 SPAN = 2.8
 A_WING = 0.56
@@ -24,11 +25,9 @@ S_WET_TAIL_VERTICAL_OPENVSP = 0.12
 S_WET = S_WET_FUSELAGE_OPENVSP + S_WET_WING_OPENVSP + 2 * S_WET_TAILBOOM_OPENVSP + S_WET_TAIL_HORIZONTAL_OPENVSP + S_WET_TAIL_VERTICAL_OPENVSP
 
 C_D_OPENVSP = 0.02004
+
 D_OVER_Q_EXTRA = 0.0005
 D_OVER_Q = S_REF_OPENVSP * C_D_OPENVSP + D_OVER_Q_EXTRA
-
-DRAG_MISC = 1.18
-M = 4
 
 N_MOTORS = 1
 EXTRA_CDA_PER_MOTOR = 0.0004  # Extra nacelle drag area per additional motor [m^2]
@@ -41,17 +40,16 @@ OEI_DRAG_FACTOR = 1.15
 # ==============================================================================
 # BATTERY & ELECTRONICS LIMITS
 # ==============================================================================
-CELLS_SERIES = 8
+CELLS_SERIES = 6
 CELLS_PARALLEL = 2
 
-CELL_ENERGY = 36.04
-U_CELL_MIN = 3.2
-# U_CELL_MAX = 4.15
-I_CELL_CONT = 20 # safe 20-min continuous discharge
-I_CELL_PULSE = 30 # Max short-duration pulse discharge
-
-R_BATT_OHM = 0.04 # DCIR + welds + leads [ohm]
-USABLE_BATT = 0.8
+# Amprius SA504 - see ELECTRONICS folder on Drive
+CELL_ENERGY = 36.72
+U_CELL_MIN = 3.4
+I_CELL_CONTINOUS = 54.0
+I_CELL_PULSE = 86.4
+R_BATT_OHM = 0.025 # DCIR + welds + leads [ohm]
+USABLE_BATT = 0.7
 
 U_BATT_MIN = CELLS_SERIES * U_CELL_MIN
 E_PACK = CELLS_SERIES * CELLS_PARALLEL * CELL_ENERGY
