@@ -12,7 +12,8 @@ FONT_SIZE = 12
 # Optional per-architecture overrides; None falls back to cfg.SHOW_CONFIG or auto-recommended
 CONFIGS = {
     1: cfg.SHOW_CONFIG,
-    2: None,
+    # 2: None,
+    1: (17, 18, "X4130 380")
 }
 
 CASES = {
