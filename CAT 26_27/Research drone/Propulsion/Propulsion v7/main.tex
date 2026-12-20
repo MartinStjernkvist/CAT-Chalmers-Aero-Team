@@ -1,0 +1,227 @@
+\documentclass[12pt,a4paper]{article}
+%språk 
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+
+% marginaler
+\usepackage[left=2cm,top=2cm,right=2cm,nofoot]{geometry}
+
+\usepackage{graphicx}
+\pagestyle{myheadings}
+%\usepackage[latin1]{inputenc}   
+\usepackage{listings}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage[toc,page]{appendix}
+\usepackage{subcaption}
+\usepackage{verbatim}
+\usepackage{url}
+\usepackage{mhchem}
+\usepackage{hyperref}
+
+\usepackage{tabularx}
+
+% referenser
+\usepackage[sorting=none]{biblatex}
+\bibliography{refs.bib}
+\usepackage{url}
+
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+
+% kodutseende i appendix
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{codegreen}{rgb}{0,1.0,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+% tar bort indentering, slipper sriva vid varje nytt stycke
+\setlength\parindent{0pt}
+
+\lstset{style=mystyle}
+% ändra mellanrum mellan stycken
+\setlength\parskip{1\baselineskip}
+
+\title{CAT SSRS Propulsion code}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{System Overview and Code Architecture}
+
+The codebase evaluates combinations of propeller diameter $D$, propeller pitch $P$, and brushless DC motor parameters across a multi-phase fixed-wing search-and-rescue mission. The scripts are organized into four modular files:
+
+\begin{enumerate}
+    \item \textbf{\texttt{parameters.py}}: Central configuration file defining airframe geometry, battery pack topology, mission phase profiles, BEM empirical tuning constants, motor database, and feasibility limits.
+    \item \textbf{\texttt{prop\_sizing.py}}: Core physics and optimization engine containing the aerodynamic drag model, vectorized BEM propeller solver, DC motor electrical model, operating-point interpolation, and exhaustive grid-search ranking.
+    \item \textbf{\texttt{plot\_energy\_cases.py}}: Sensitivity analysis script comparing total mission energy consumption across calm air, headwind, tailwind, and payload mass perturbations against nominal and usable battery capacity.
+    \item \textbf{\texttt{power\_vs\_airspeed.py}}: Diagnostic sweep script plotting aerodynamic power $P_{\text{aero}}(v)$ and electrical battery power $P_{\text{elec}}(v)$ across airspeed to identify minimum-power (maximum endurance) and minimum-energy-per-distance (maximum range) operating points.
+\end{enumerate}
+
+\section{Airframe Aerodynamics and Required Thrust}
+
+At sea-level standard atmospheric conditions ($\rho = 1.225\,\text{kg/m}^3$, $\mu = 1.81 \times 10^{-5}\,\text{Pa}\cdot\text{s}$, $g = 9.81\,\text{m/s}^2$), the dynamic pressure $q$ at true airspeed $v$ is:
+\begin{equation}
+    q = \frac{1}{2} \rho v^2
+\end{equation}
+
+\subsection{Parasitic and Induced Drag}
+
+The Reynolds number based on the mean aerodynamic chord $\bar{c}$ (\texttt{MAC}) is $\text{Re} = \rho V \bar{c} / \mu$. Using the Prandtl--Schlichting turbulent flat-plate skin-friction correlation and a thickness-to-chord ($t/c$) form factor, the baseline parasitic drag area $C_{D,0} A_{\text{ref}}$ (\texttt{drag\_area}) is computed as:
+\begin{equation}
+    C_f = \frac{0.455}{\left(\log_{10} \text{Re}\right)^{2.58}}, \qquad
+    FF = 1 + 2\left(\frac{t}{c}\right) + 100\left(\frac{t}{c}\right)^4
+\end{equation}
+\begin{equation}
+    (C_D A)_{\text{base}} = C_f \cdot FF \cdot S_{\text{wet}} \cdot k_{\text{misc}}
+\end{equation}
+where $S_{\text{wet}}$ is the aircraft wetted area and $k_{\text{misc}}$ (\texttt{DRAG\_MISC}) accounts for interference, antennas, and surface gaps.
+
+In steady level flight where lift equals weight ($L = mg$), total aircraft drag $D(v)$ sums parasitic drag (including nacelle penalties for $N_m > 1$ motors) and elliptic-wing induced drag:
+\begin{equation}
+    D(v) = q \left[ (C_D A)_{\text{base}} + \Delta(C_D A)_{\text{motor}} (N_m - 1) \right] + \frac{(mg)^2}{q \pi b^2 e}
+\end{equation}
+where $b$ is the wingspan (\texttt{SPAN}) and $e$ is the Oswald span efficiency (\texttt{E\_OSWALD}).
+
+\subsection{Total and Per-Motor Thrust Requirement}
+
+For a flight path climb angle $\gamma$ (\texttt{climb\_deg}), the required thrust per motor $T_{\text{req}}$ is:
+\begin{equation}
+    T_{\text{req}}(V, \gamma) = \frac{D(v) + mg \sin\gamma}{N_m}
+\end{equation}
+Additionally, the aerodynamic stall speed $v_{\text{stall}}$ is evaluated from the maximum lift coefficient $C_{L,\max}$ and projected wing area $S$:
+\begin{equation}
+    v_{\text{stall}} = \sqrt{\frac{mg}{\frac{1}{2}\rho S C_{L,\max}}}
+\end{equation}
+
+\section{Blade Element Momentum (BEM) Propeller Model}
+
+The function \texttt{propeller(D, P, RPM, v)} discretizes a $B$-bladed propeller ($B = 2$) of radius $R = D_{\text{in}} \cdot 0.0254 / 2$ into $N_s = 30$ radial stations $r_i \in [0.15R, 0.99R]$ with radial spacing $\Delta r$.
+
+\subsection{Blade Geometry}
+
+At each radial station $r_i$, the local chord $c(r_i)$, geometric pitch angle $\beta(r_i)$, and local solidity $\sigma(r_i)$ are parameterized by:
+\begin{equation}
+    c(r_i) = k_c R \left(0.22 - 0.10 \frac{r_i}{R}\right), \qquad
+    \beta(r_i) = \arctan\left(\frac{P_{\text{in}} \cdot 0.0254}{2\pi r_i}\right), \qquad
+    \sigma(r_i) = \frac{B \, c(r_i)}{2\pi r_i}
+\end{equation}
+where $k_c$ (\texttt{CHORD\_SCALE}) is calibrated against UIUC wind-tunnel propeller data.
+
+\subsection{Inflow Kinematics and Aerodynamic Coefficients}
+
+Given rotational speed $\Omega = \text{RPM} \cdot \pi / 30$, axial induction factor $a$, and swirl (tangential) induction factor $a'$, the local axial velocity $v_a$, tangential velocity $v_t$, inflow angle $\phi$, and angle of attack $\alpha$ are:
+\begin{equation}
+    v_a = v(1 + a), \qquad
+    v_t = \Omega r_i (1 - a'), \qquad
+    \phi = \operatorname{atan2}(v_a, v_t), \qquad
+    \alpha = \beta(r_i) - \phi
+\end{equation}
+Defining effective angle of attack $\alpha_{\text{eff}} = \alpha - \alpha_0$ and linear stall limit $C_{l,\max} = a_0 \alpha_{\text{stall}}$ (with $a_0 = \text{\texttt{LIFT\_SLOPE}}$), a smooth post-stall blending weight $w \in [0,1]$ transitions between attached linear aerodynamics and flat-plate post-stall behavior:
+\begin{equation}
+    w = \operatorname{clip}\left(1 - \frac{|\alpha_{\text{eff}}| - \alpha_{\text{stall}}}{0.15},\; 0,\; 1\right)
+\end{equation}
+\begin{equation}
+    C_l = w \, \operatorname{clip}\left(a_0 \alpha_{\text{eff}}, -C_{l,\max}, C_{l,\max}\right) + (1 - w)\sin(2\alpha)
+\end{equation}
+\begin{equation}
+    C_d = \left(C_{d,0} + C_{d,2} \min(C_l^2, C_{l,\max}^2)\right) \left(\frac{\text{Re}_i}{\text{Re}_{\text{ref}}}\right)^{n_{\text{Re}}} + (1 - w) \, 2\sin^2\alpha
+\end{equation}
+where $\text{Re}_i = \rho \sqrt{v_a^2 + v_t^2} \, c(r_i) / \mu$. Resolving lift and drag perpendicular and parallel to the rotor disk plane yields the thrust and torque force coefficients:
+\begin{equation}
+    C_T = C_l \cos\phi - C_d \sin\phi, \qquad
+    C_\tau = C_l \sin\phi + C_d \cos\phi
+\end{equation}
+
+\subsection{Prandtl Tip-Loss and Fixed-Point Iteration}
+
+Prandtl's tip-loss factor $F$ accounts for finite blade count effects near $r_i \to R$:
+\begin{equation}
+    F = \frac{2}{\pi} \arccos\left(\exp\left[-\frac{B(R - r_i)}{2 r_i \max(\sin\phi, 10^{-3})}\right]\right)
+\end{equation}
+The induction factors are updated iteratively (up to 50 iterations with under-relaxation factor $0.3$ until $\max |\Delta a| < 10^{-5}$):
+\begin{equation}
+    a_{\text{new}} = \frac{\sigma C_T}{4 F \sin^2\phi - \sigma C_T + 10^{-9}}, \qquad
+    a'_{\text{new}} = \frac{\sigma C_\tau}{4 F \sin\phi \cos\phi + \sigma C_\tau}
+\end{equation}
+Once converged, total propeller thrust $T$, shaft torque $\tau$, and propulsive efficiency $\eta_{\text{prop}}$ are integrated across all radial stations with relative inflow squared $W^2 = v_a^2 + v_t^2$:
+\begin{equation}
+    T = \sum_{i=1}^{N_s} \frac{1}{2}\rho W_i^2 B c(r_i) C_{T,i} \Delta r, \qquad
+    \tau = \sum_{i=1}^{N_s} \frac{1}{2}\rho W_i^2 B c(r_i) C_{\tau,i} r_i \Delta r, \qquad
+    \eta_{\text{prop}} = \frac{T V}{\tau \Omega}
+\end{equation}
+For a target thrust $T_{\text{req}}$ at airspeed $v$, \texttt{prop\_operating\_point} pre-computes $(T, \tau)$ over $\text{RPM} \in [\text{RPM}_{\min}, 25000]$ (avoiding windmilling regimes) and linearly interpolates $\text{RPM}(T_{\text{req}})$ and $\tau(\text{RPM})$.
+
+\section{Brushless DC Motor and Battery Model}
+
+Each motor is characterized by velocity constant $K_v$ ($\text{RPM/V}$), armature resistance $R_m$ ($\Omega$), no-load current $I_0$ ($\text{A}$), and continuous/peak current rating $I_{\max}$.
+
+\subsection{Steady-State Operating Point}
+Given required shaft torque $\tau$ and rotational speed $\text{RPM}$, the motor phase current $I$, applied motor voltage $U$, throttle fraction $\text{THR}$, and electrical input power $P_{\text{elec}}$ per motor are:
+\begin{equation}
+    I = \tau \left(\frac{K_v \pi}{30}\right) + I_0, \qquad
+    U = \frac{\text{RPM}}{K_v} + I R_m
+\end{equation}
+\begin{equation}
+    \text{THR} = \frac{U}{U_{\text{batt,min}}}, \qquad
+    P_{\text{elec}} = \frac{U I}{\eta_{\text{ESC}}}
+\end{equation}
+where $U_{\text{batt,min}} = N_s U_{\text{cell,min}}$ represents the conservative end-of-discharge loaded pack voltage and $\eta_{\text{ESC}} = 0.95$.
+
+\subsection{Full-Throttle Maximum Thrust}
+
+At $\text{THR} = 1.0$ ($U = U_{\text{batt,min}}$), the available motor shaft torque as a function of $\text{RPM}$ is:
+\begin{equation}
+    \tau_{\text{motor}}(\text{RPM}) = \left(\frac{U_{\text{batt,min}} - \text{RPM}/K_v}{R_m} - I_0\right) \frac{30}{\pi K_v}
+\end{equation}
+The full-throttle operating speed $\text{RPM}_{\text{full}}$ is found at the torque equilibrium $\tau_{\text{motor}}(\text{RPM}) - \tau_{\text{prop}}(\text{RPM}) = 0$, yielding maximum available thrust $T_{\max}$ and peak current $I_{\text{full}} = (U_{\text{batt,min}} - \text{RPM}_{\text{full}}/K_v)/R_m$.
+
+\section{Mission Integration, Constraints, and Optimization}
+
+\subsection{Phase Energy Integration}
+For a mission phase $k$ of duration $t_k$ (for distance-based legs of length $d_k$, $t_k = d_k / (v \pm v_{\text{wind}})$), total battery current $I_{\text{batt},k}$ and phase energy $E_k$ (in $\text{Wh}$) including constant avionics load $P_{\text{avionics}}$ are:
+\begin{equation}
+    I_{\text{batt},k} = \frac{N_m P_{\text{elec},k}}{U_{\text{batt,min}}}, \qquad
+    E_k = \frac{\left(N_m P_{\text{elec},k} + P_{\text{avionics}}\right) t_k}{3600}
+\end{equation}
+If a phase specifies \texttt{v = None}, \texttt{evaluate} searches discrete airspeeds $v \in [\lceil 1.05 v_{\text{stall}} \rceil, v_{\text{opt,max}}]$ and selects the speed minimizing $E_k$ subject to feasibility limits.
+
+\subsection{Feasibility Criteria and Ranking}
+
+A propulsion configuration $(D, P, \text{motor})$ is marked feasible (\texttt{ok = True}) if and only if all of the following conditions hold:
+\begin{itemize}
+    \item \textbf{Throttle Margin}: $\text{THR}_k \le 0.85$ in cruise/loiter phases and $\text{THR}_{\text{climb}} \le 0.80$ in the launch/climb phase.
+    \item \textbf{Current Limits}: $I_k \le \min(I_{\text{motor,max}}, I_{\text{ESC,max}})$ and $I_{\text{batt},k} \le N_p I_{\text{cell,pulse}}$ across all phases and at launch thrust $T_{\text{target}} = k_{\text{margin}} T_{\text{climb}}$.
+    \item \textbf{One-Engine-Inoperative (OEI) Safety} (when $N_m > 1$): At $v_{\text{OEI}} = 23\,\text{m/s}$, a single motor at full throttle satisfies $T_{\text{one}} \ge 1.15 \, D(v_{\text{OEI}})$ within motor current limits.
+\end{itemize}
+Among all feasible designs, the solver identifies the minimum-energy solution $E_{\min}$ and recommends the design within $2\%$ of $E_{\min}$ ($E \le 1.02 E_{\min}$) that maximizes launch thrust margin $T_{\max} / T_{\text{climb}}$.
+
+
+\end{document}
