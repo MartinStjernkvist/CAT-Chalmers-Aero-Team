@@ -51,7 +51,7 @@ def short_tags(failures):
 
 def mission_energy(config, case, m, n_motors):
     """Return (energy_Wh, failures_list). Always returns finite Wh unless unreachable/voltage collapse."""
-    spec = {"wind": case} if isinstance(case, (int, float)) else case
+    spec = {"wind": case}
     v_wind_out = spec.get("wind_out", spec.get("wind", 0))
     v_wind_home = spec.get("wind_home", spec.get("wind", 0))
 

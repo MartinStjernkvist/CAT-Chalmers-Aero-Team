@@ -73,8 +73,12 @@ def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
 
         # Apply Prandtl tip-loss correction and under-relaxed momentum update
         tip_loss = 2 / pi * np.arccos(np.exp(-n_blades * (R - r) / (2 * r * np.maximum(np.sin(phi), 1e-3))))
-        a_new = sigma * C_T / (4 * tip_loss * np.sin(phi)**2 - sigma * C_T + 1e-9)
-        a_swirl_new = sigma * C_tau / (4 * tip_loss * np.sin(phi) * np.cos(phi) + sigma * C_tau)
+        # a_new = sigma * C_T / (4 * tip_loss * np.sin(phi)**2 - sigma * C_T + 1e-9)
+        # a_swirl_new = sigma * C_tau / (4 * tip_loss * np.sin(phi) * np.cos(phi) + sigma * C_tau)
+        k = sigma * C_T / np.maximum(4 * tip_loss * np.sin(phi)**2, 1e-9)
+        a_new = np.where(k >= 2 / 3, 2.0, k / (1 - k))
+        k_sw = sigma * C_tau / np.maximum(4 * tip_loss * np.sin(phi) * np.cos(phi), 1e-9)
+        a_swirl_new = np.where(k_sw <= -1 / 3, -0.5, k_sw / (1 + k_sw))
         a_next = 0.7 * a + 0.3 * np.clip(a_new, -0.5, 2)
         a_swirl = 0.7 * a_swirl + 0.3 * np.clip(a_swirl_new, -0.5, 0.5)
 
@@ -97,7 +101,7 @@ def prop_curve(D, P, v):
     """Cached arrays at airspeed V."""
     key = (D, P, v, rho, cfg.CHORD_SCALE, cfg.ALPHA_0, cfg.C_D_0, cfg.C_D_2)
     if key not in _CURVES:
-        RPM_min = max(500, np.floor(30 * v / (P * inch_to_m) / 100) * 100)
+        RPM_min = max(500, np.floor(50 * v / (P * inch_to_m) / 100) * 100)
         RPM = np.arange(RPM_min, 25001, 100)
         _CURVES[key] = (RPM, *propeller(D, P, RPM, v))
     return _CURVES[key]
@@ -122,13 +126,8 @@ def motor_point(motor, RPM, tau):
     P = U * I / cfg.ETA_ESC
     return I, THR, P
 
-def pack_current_and_voltage(P_load, U_oc=cfg.U_BATT_MIN, R_batt=None):
+def pack_current_and_voltage(P_load, U_oc=cfg.U_BATT_MIN, R_batt=cfg.R_BATT_OHM):
     """Solve R_batt*I^2 - U_oc*I + P_load = 0. Returns (I_batt [A], U_term [V], P_heat [W])."""
-    if R_batt is None:
-        R_batt = cfg.R_BATT_OHM
-    if R_batt <= 0:
-        return P_load / U_oc, U_oc, 0
-
     disc = U_oc**2 - 4 * R_batt * P_load
     if disc < 0:
         return np.inf, 0, np.inf   # Exceeds max power transfer (voltage collapse)
@@ -228,7 +227,7 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
     motor = cfg.MOTORS[motor_name]
     motor_burst_lim = min(motor[3], cfg.I_MAX_ESC)
     motor_cont_lim = min(cfg.I_CONT_FRACTION * motor[3], cfg.I_MAX_ESC)
-    I_batt_cont_lim = cfg.I_CELL_CONTINOUS * cfg.CELLS_PARALLEL
+    I_batt_cont_lim = cfg.I_CELL_CONTINUOUS * cfg.CELLS_PARALLEL
     I_batt_pulse_lim = cfg.I_CELL_PULSE * cfg.CELLS_PARALLEL
     P_avionics_batt = cfg.P_AVIONICS /cfg.ETA_BEC
     wind_oh = cfg.LOITER_WIND_OVERHEAD

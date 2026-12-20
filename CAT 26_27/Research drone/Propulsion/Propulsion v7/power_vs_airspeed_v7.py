@@ -34,7 +34,7 @@ print("Best range (min energy/km):", speeds[np.nanargmin(P_elec / speeds)], "m/s
 
 plt.figure(figsize=(8, 6))
 plt.plot(speeds, P_aero, label="Aerodynamic power T·V")
-plt.plot(speeds, P_elec, label=f"Electrical power ({D:g}x{P:g} + {motor_name})")
+plt.plot(speeds, P_elec, label=f"Battery power ({D:g}x{P:g} + {motor_name})")
 plt.xlabel("Airspeed [m/s]")
 plt.ylabel("Power [W]")
 plt.title(f"Power vs. Airspeed ({cfg.M:.1f} kg, {cfg.CELLS_SERIES}S{cfg.CELLS_PARALLEL}P)")
