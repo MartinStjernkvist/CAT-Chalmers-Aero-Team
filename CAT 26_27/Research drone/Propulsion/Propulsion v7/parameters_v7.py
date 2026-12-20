@@ -12,27 +12,29 @@ THICKNESS_RATIO = 0.1
 E_OSWALD = 0.78
 C_L_MAX = 0.9
 
-# Wetted area (from OpenVSP) [m^2]
-S_REF = 0.56 
+S_REF_OPENVSP = 0.56 
 
-S_WET_FUSELAGE = 0.38
-S_WET_WING = 1.07
-S_WET_TAILBOOM = 0.08
-S_WET_TAIL_HORIZONTAL = 0.18
-S_WET_TAIL_VERTICAL = 0.12
-S_WET = S_WET_FUSELAGE + S_WET_WING + 2 * S_WET_TAILBOOM + S_WET_TAIL_HORIZONTAL + S_WET_TAIL_VERTICAL
+S_WET_FUSELAGE_OPENVSP = 0.38
+S_WET_WING_OPENVSP = 1.07
+S_WET_TAILBOOM_OPENVSP = 0.08
+S_WET_TAIL_HORIZONTAL_OPENVSP = 0.18
+S_WET_TAIL_VERTICAL_OPENVSP = 0.12
 
-C_D_OPENVSP = 0.02011
-D_OVER_Q = S_REF * C_D_OPENVSP
+S_WET = S_WET_FUSELAGE_OPENVSP + S_WET_WING_OPENVSP + 2 * S_WET_TAILBOOM_OPENVSP + S_WET_TAIL_HORIZONTAL_OPENVSP + S_WET_TAIL_VERTICAL_OPENVSP
+
+C_D_OPENVSP = 0.02161
+D_OVER_Q = S_REF_OPENVSP * C_D_OPENVSP
 
 DRAG_MISC = 1.18
 M = 4
 
-N_MOTORS = 1                  # Number of propulsion units (1 = single, 2 = twin)
+N_MOTORS = 1
 EXTRA_CDA_PER_MOTOR = 0.0004  # Extra nacelle drag area per additional motor [m^2]
-REQUIRE_ONE_MOTOR_OUT = True  # Enforce safe OEI level flight when N_MOTORS > 1
-OEI_SPEED = 23              # Target airspeed during one-engine-inoperative flight [m/s]
-OEI_DRAG_FACTOR = 1.15        # Asymmetric yaw/rudder trim drag penalty in OEI [-]
+REQUIRE_ONE_MOTOR_OUT = True
+
+# one-engine-inoperative flight
+OEI_SPEED = 23              
+OEI_DRAG_FACTOR = 1.15
 
 # ==============================================================================
 # BATTERY & ELECTRONICS LIMITS
@@ -107,19 +109,29 @@ RE_REF = 1.4e5
 RE_EXP = -0.5
 
 # Empirical blade chord multiplier (UIUC fit) [-]
-# Blade zero-lift angle of attack [rad]
 CHORD_SCALE = 1.133
+
+# Blade zero-lift angle of attack [rad]
 ALPHA_0 = -0.01972
 
 SHOW_CONFIG = None
 
-T_LAUNCH_MARGIN = 1.3         # Required full-throttle / climb thrust ratio for rail launch
-I_CONT_FRACTION = 0.6        # CHANGED: 20-min continuous limit inside fuselage (0.70 risks overheating)
-V_OPT_STEP = 1                # Step size [m/s]
-V_OPT_MAX = 53                # Upper airspeed bound [m/s]
+# Required full-throttle / climb thrust ratio for rail launch
+T_LAUNCH_MARGIN = 1.3
+
+# CHANGED: 20-min continuous limit inside fuselage (0.70 risks overheating)
+I_CONT_FRACTION = 0.6
+
+# [m/s]
+V_OPT_STEP = 1 
+V_OPT_MAX = 53
+
 THR_MAX_CRUISE = 0.85
 THR_MAX_CLIMB = 0.8
-E_TOLERANCE = 0.02            # Energy band (+2%) within which highest launch margin wins
+
+# Energy band (+2%) within which highest launch margin wins
+E_TOLERANCE = 0.02
+
 ROWS_TO_SHOW = 25
 LAUNCH_PHASE = "climb"
 
