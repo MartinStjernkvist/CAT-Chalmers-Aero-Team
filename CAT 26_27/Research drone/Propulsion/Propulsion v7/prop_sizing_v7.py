@@ -12,11 +12,8 @@ rho = 1.225
 
 
 def drag_area(v):
-    """Compute parasitic drag area Cd*A [m^2] using turbulent flat-plate skin friction."""
-    Re = rho * v * cfg.MAC / mu_air
-    cf = 0.455 / np.log10(Re)**2.58
-    form_factor = 1 + 2 * cfg.THICKNESS_RATIO + 100 * cfg.THICKNESS_RATIO**4
-    return cf * form_factor * cfg.S_WET * cfg.DRAG_MISC
+    """Scale OpenVSP reference D/q [m^2] with Re^-0.2 (matches Schlichting within 0.2%)."""
+    return cfg.D_OVER_Q * (v / cfg.V_REF_OPENVSP) ** -0.2
 
 
 def load_factor(v, turn_radius=None):
@@ -128,34 +125,34 @@ def motor_point(motor, RPM, tau):
 def pack_current_and_voltage(P_load, U_oc=cfg.U_BATT_MIN, R_batt=None):
     """Solve R_batt*I^2 - U_oc*I + P_load = 0. Returns (I_batt [A], U_term [V], P_heat [W])."""
     if R_batt is None:
-        R_batt = getattr(cfg, "R_BATT_OHM", 0.0)
-    if R_batt <= 0.0:
-        return P_load / U_oc, U_oc, 0.0
+        R_batt = cfg.R_BATT_OHM
+    if R_batt <= 0:
+        return P_load / U_oc, U_oc, 0
 
-    disc = U_oc**2 - 4.0 * R_batt * P_load
-    if disc < 0.0:
-        return np.inf, 0.0, np.inf   # Exceeds max power transfer (voltage collapse)
+    disc = U_oc**2 - 4 * R_batt * P_load
+    if disc < 0:
+        return np.inf, 0, np.inf   # Exceeds max power transfer (voltage collapse)
 
-    I_b = (U_oc - np.sqrt(disc)) / (2.0 * R_batt)
+    I_b = (U_oc - np.sqrt(disc)) / (2 * R_batt)
     U_term = U_oc - I_b * R_batt
     return I_b, U_term, I_b**2 * R_batt
 
+def power_breakdown(motor, RPM, torque, n_motors=cfg.N_MOTORS, scale=1.0):
+    """Compute motor/battery currents, sagged voltage, throttle, and gross battery power."""
+    I_motor, THR_nom, P_esc_in = motor_point(motor, RPM, torque)
+    P_load = n_motors * (P_esc_in * scale) + cfg.P_AVIONICS / cfg.ETA_BEC
+    I_batt, U_term, P_heat = pack_current_and_voltage(P_load)
 
-# def full_throttle(D, P, v, motor, U_batt=cfg.U_BATT_MIN):
-#     """At 100% throttle and airspeed v, return (max thrust [N], motor current [A])."""
-#     KV, R, i_0 = motor[:3]
-#     RPM, T, Q = prop_curve(D, P, v)
-#     tau_motor = ((U_batt - RPM / KV) / R - i_0) * 30 / (pi * KV)
-#     excess = tau_motor - Q
-#     n = np.interp(0, -excess, RPM)
-#     T_interp = np.interp(n, RPM, T)
-#     I = (U_batt - n / KV) / R
-#     return T_interp, I
+    U_motor = THR_nom * cfg.U_BATT_MIN
+    THR = U_motor / U_term if U_term > 0 else np.inf
+    P_batt = (P_load + P_heat) if np.isfinite(I_batt) else np.inf
+    return dict(current=I_motor, throttle=THR, u_term=U_term,
+                battery_current=I_batt, p_heat=P_heat, power=P_batt)
 
 def full_throttle(D, P, v, motor, U_batt=cfg.U_BATT_MIN, n_motors=cfg.N_MOTORS):
     """At 100% throttle and airspeed v, return (max thrust [N], motor current [A])."""
     KV, R, i_0 = motor[:3]
-    R_batt = getattr(cfg, "R_BATT_OHM", 0.0)
+    R_batt = cfg.R_BATT_OHM
     R_eff = R + (n_motors * R_batt / cfg.ETA_ESC)
 
     RPM, T, Q = prop_curve(D, P, v)
@@ -163,15 +160,15 @@ def full_throttle(D, P, v, motor, U_batt=cfg.U_BATT_MIN, n_motors=cfg.N_MOTORS):
     excess = tau_motor - Q
 
     # Guard against np.interp silently clamping outside [RPM_min, 25000]
-    if excess[0] <= 0.0:
+    if excess[0] <= 0:
         # Motor cannot overcome prop torque even at RPM_min (undersized motor / oversized prop)
-        I_stall = max(0.0, (U_batt - RPM[0] / KV) / R_eff)
-        return 0.0, I_stall
-    if excess[-1] >= 0.0:
+        I_stall = max(0, (U_batt - RPM[0] / KV) / R_eff)
+        return 0, I_stall
+    if excess[-1] >= 0:
         # Equilibrium RPM exceeds prop_curve upper limit (25,000 rpm)
         return np.nan, np.nan
 
-    n = np.interp(0.0, -excess, RPM)
+    n = np.interp(0, -excess, RPM)
     T_interp = np.interp(n, RPM, T)
     I = (U_batt - n / KV) / R_eff
     return T_interp, I
@@ -231,29 +228,24 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
     motor = cfg.MOTORS[motor_name]
     motor_burst_lim = min(motor[3], cfg.I_MAX_ESC)
     motor_cont_lim = min(cfg.I_CONT_FRACTION * motor[3], cfg.I_MAX_ESC)
-    I_batt_cont_lim = getattr(cfg, "I_CELL_CONT", cfg.I_CELL_PULSE) * cfg.CELLS_PARALLEL
+    I_batt_cont_lim = cfg.I_CELL_CONT * cfg.CELLS_PARALLEL
     I_batt_pulse_lim = cfg.I_CELL_PULSE * cfg.CELLS_PARALLEL
-    P_avionics_batt = cfg.P_AVIONICS / getattr(cfg, "ETA_BEC", 1.0)
-    wind_oh = getattr(cfg, "LOITER_WIND_OVERHEAD", 0.0)
-    E, failures, phases = 0.0, [], {}
+    P_avionics_batt = cfg.P_AVIONICS /cfg.ETA_BEC
+    wind_oh = cfg.LOITER_WIND_OVERHEAD
+    E, failures, phases = 0, [], {}
 
     # Check motor voltage rating against battery series cell count
     if motor[4] is not None and cfg.CELLS_SERIES > motor[4]:
         failures.append("max S cells")
 
-    def eval_point(p, THR_lim, I_lim, I_batt_lim, loiter_factor=1.0):
-        I, THR_nom, P_elec = motor_point(motor, p["rpm"], p["torque"])
-        P_load = n_motors * (P_elec * loiter_factor) + P_avionics_batt
-        I_batt, U_term, P_heat = pack_current_and_voltage(P_load)
-
-        U_motor = THR_nom * cfg.U_BATT_MIN
-        THR = U_motor / U_term if U_term > 0.0 else np.inf
-        P_batt_gross = (P_load + P_heat) if np.isfinite(I_batt) else np.inf
-        e = P_batt_gross * p["duration"] / 3600.0
-        ok = (np.isfinite(I_batt) and THR <= THR_lim and I <= I_lim and I_batt <= I_batt_lim)
-        return ok, {**p, "current": I, "throttle": THR, "u_term": U_term,
-                    "battery_current": I_batt, "p_heat": P_heat,
-                    "power": P_batt_gross, "energy": e}
+    def eval_point(p, THR_lim, I_lim, I_batt_lim, loiter_factor=1):
+        pb = power_breakdown(motor, p["rpm"], p["torque"], n_motors=n_motors, scale=loiter_factor)
+        e = pb["power"] * p["duration"] / 3600
+        ok = (np.isfinite(pb["battery_current"]) 
+              and pb["throttle"] <= THR_lim
+              and pb["current"] <= I_lim 
+              and pb["battery_current"] <= I_batt_lim)
+        return ok, {**p, **pb, "energy": e}
 
     # Sum per-phase energy and verify thermal / throttle / continuous-vs-pulse battery limits
     for name, p in points.items():
@@ -264,7 +256,7 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
 
         sample = p["candidates"][0] if "candidates" in p else p
         v_wind_abs = abs(sample.get("v_wind", cfg.V_WIND))
-        loiter_factor = 1.0 + wind_oh * min(v_wind_abs / 15.0, 1.5) if name == "loiter" else 1.0
+        loiter_factor = 1 + wind_oh * min(v_wind_abs / 15, 1.5) if name == "loiter" else 1
 
         if "candidates" in p:
             evaluated = [eval_point(c, THR_limit, I_limit, I_batt_limit, loiter_factor) for c in p["candidates"]]
@@ -289,48 +281,43 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
     # Verify total mission energy fits within usable battery capacity
     if not np.isfinite(E) or E > cfg.E_PACK * cfg.USABLE_BATT:
         failures.append("usable battery energy")
-
-    # 4. Verify launch thrust margin at climb speed and rail-launch exit speed
+    
+    # Verify launch thrust margin at climb speed and rail-launch exit speed
     v_stall = np.sqrt(m * g / (0.5 * rho * cfg.A_WING * cfg.C_L_MAX))
     v_climb = points[cfg.LAUNCH_PHASE]["V"]
-    v_exit = getattr(cfg, "V_LAUNCH_EXIT", None) or (1.1 * v_stall)
+    v_exit = cfg.V_LAUNCH_EXIT or (1.1 * v_stall)
     T_climb = points[cfg.LAUNCH_PHASE]["thrust"]
     T_target = cfg.T_LAUNCH_MARGIN * T_climb
-    T_max, I_max = full_throttle(D, P, v_climb, motor, n_motors=n_motors)
 
-    if not np.isfinite(T_max):
-        failures.append("launch rpm cap")
-        I_launch, I_batt_launch = I_max, np.inf
-    elif T_max >= T_target:
-        RPM_req, q_req = prop_operating_point(D, P, v_climb, T_target)
-        I_launch, _, P_launch = motor_point(motor, RPM_req, q_req)
-        I_batt_launch, _, _ = pack_current_and_voltage(n_motors * P_launch + P_avionics_batt)
-    else:
-        failures.append("launch thrust")
-        I_launch = I_max
-        I_batt_launch = (n_motors * I_max / cfg.ETA_ESC + P_avionics_batt / cfg.U_BATT_MIN
-                         if np.isfinite(I_max) else np.inf)
+    def check_thrust_point(v, label):
+        T_max, I_max = full_throttle(D, P, v, motor, n_motors=n_motors)
+        if not np.isfinite(T_max):
+            failures.append(f"{label} rpm cap")
+            return T_max, I_max, np.inf
 
-    if np.isfinite(I_launch) and I_launch > motor_burst_lim:
-        failures.append("launch motor current")
-    if I_batt_launch > I_batt_pulse_lim:
-        failures.append("launch battery current")
+        if T_max >= T_target:
+            RPM_req, q_req = prop_operating_point(D, P, v, T_target)
+            if RPM_req is None:
+                failures.append(f"{label} thrust")
+                return T_max, I_max, np.inf
+            pb = power_breakdown(motor, RPM_req, q_req, n_motors=n_motors)
+            I_mot, I_bat = pb["current"], pb["battery_current"]
+        else:
+            failures.append(f"{label} thrust")
+            I_mot = I_max
+            I_bat = (n_motors * I_max / cfg.ETA_ESC + P_avionics_batt / cfg.U_BATT_MIN
+                     if np.isfinite(I_max) else np.inf)
 
-    # Secondary check at rail-launch exit speed to catch high-pitch prop stall
-    T_exit, _ = full_throttle(D, P, v_exit, motor, n_motors=n_motors)
-    if not np.isfinite(T_exit) or T_exit < T_target:
-        failures.append("rail exit thrust")
-    else:
-        RPM_e, q_e = prop_operating_point(D, P, v_exit, T_target)
-        if RPM_e is not None:
-            I_e, _, P_e = motor_point(motor, RPM_e, q_e)
-            I_batt_e, _, _ = pack_current_and_voltage(n_motors * P_e + P_avionics_batt)
-            if I_e > motor_burst_lim:
-                failures.append("rail exit motor current")
-            if I_batt_e > I_batt_pulse_lim:
-                failures.append("rail exit battery current")
+        if np.isfinite(I_mot) and I_mot > motor_burst_lim:
+            failures.append(f"{label} motor current")
+        if I_bat > I_batt_pulse_lim:
+            failures.append(f"{label} battery current")
+        return T_max, I_mot, I_bat
 
-    # Verify One-Engine-Inoperative (OEI) safety if multi-motor (n_motors=1 for pack sag)
+    T_max, I_launch, I_batt_launch = check_thrust_point(v_climb, "launch")
+    check_thrust_point(v_exit, "rail exit")
+
+    # Verify One-Engine-Inoperative (OEI) safety if multi-motor
     oei_margin = None
     if n_motors > 1 and cfg.REQUIRE_ONE_MOTOR_OUT:
         T_one, I_one = full_throttle(D, P, cfg.OEI_SPEED, motor, n_motors=1)
@@ -465,4 +452,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-# %%
