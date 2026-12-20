@@ -4,12 +4,11 @@ import itertools
 import numpy as np
 import parameters_v7 as cfg
 
-# Standard sea-level atmospheric and unit constants
 pi = np.pi
-inch = 0.0254       # [m/in]
-mu_air = 1.81e-5    # Dynamic viscosity of air [Pa*s]
-g = 9.81            # Gravitational acceleration [m/s^2]
-rho = 1.225         # Sea-level air density [kg/m^3]
+inch_to_m = 0.0254
+mu_air = 1.81e-5
+g = 9.81
+rho = 1.225
 
 
 def drag_area(v):
@@ -43,14 +42,14 @@ def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
     """Solve Blade Element Momentum equations for thrust and torque."""
     scalar = np.ndim(RPM) == 0
     RPM = np.atleast_1d(np.asarray(RPM, dtype=float))[:, None]
-    R = D * inch / 2
+    R = D * inch_to_m / 2
     omega = RPM * pi / 30
 
-    # Discretize blade radius (hub cutout 15% to tip 99%) and define chord/pitch distribution
+    # Discretize blade radius and define chord/pitch distribution
     r = np.linspace(0.15 * R, 0.99 * R, n_sections)
     dr = r[1] - r[0]
     chord = cfg.CHORD_SCALE * R * (0.22 - 0.1 * r / R)
-    blade_angle = np.arctan(P * inch / (2 * pi * r))
+    blade_angle = np.arctan(P * inch_to_m / (2 * pi * r))
     sigma = n_blades * chord / (2 * pi * r)
 
     # Iteratively solve for axial (a) and swirl (a_swirl) induction factors
@@ -101,7 +100,7 @@ def prop_curve(D, P, v):
     """Cached arrays at airspeed V."""
     key = (D, P, v, rho, cfg.CHORD_SCALE, cfg.ALPHA_0, cfg.C_D_0, cfg.C_D_2)
     if key not in _CURVES:
-        RPM_min = max(500, np.floor(30 * v / (P * inch) / 100) * 100)
+        RPM_min = max(500, np.floor(30 * v / (P * inch_to_m) / 100) * 100)
         RPM = np.arange(RPM_min, 25001, 100)
         _CURVES[key] = (RPM, *propeller(D, P, RPM, v))
     return _CURVES[key]
@@ -227,86 +226,6 @@ def evaluate_prop(D, P, m=cfg.M, n_motors=cfg.N_MOTORS, v_wind=cfg.V_WIND, phase
     return points
 
 
-# def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
-#     """Mission energy, feasibility, and per-phase breakdown for one prop + motor."""
-#     motor = cfg.MOTORS[motor_name]
-#     motor_burst_lim = min(motor[3], cfg.I_MAX_ESC)
-#     motor_cont_lim = min(cfg.I_CONT_FRACTION * motor[3], cfg.I_MAX_ESC)
-#     E, failures, phases = 0, [], {}
-
-#     # 1. Check motor voltage rating against battery series cell count
-#     if motor[4] is not None and cfg.CELLS_SERIES > motor[4]:
-#         failures.append("max S cells")
-
-#     def eval_point(p, THR_lim, I_lim):
-#         I, THR, P_elec = motor_point(motor, p["rpm"], p["torque"])
-#         I_batt = n_motors * P_elec / cfg.U_BATT_MIN
-#         e = (n_motors * P_elec + cfg.P_AVIONICS) * p["duration"] / 3600
-#         ok = (THR <= THR_lim and I <= I_lim and I_batt <= cfg.I_LIM_BATT)
-#         return ok, {**p, "current": I, "throttle": THR,
-#                     "battery_current": I_batt, "power": n_motors * P_elec, "energy": e}
-
-#     # 2. Sum per-phase energy and verify continuous thermal/throttle/battery limits
-#     for name, p in points.items():
-#         is_launch = (name == cfg.LAUNCH_PHASE)
-#         THR_limit = cfg.THR_MAX_CLIMB if is_launch else cfg.THR_MAX_CRUISE
-#         I_limit = motor_burst_lim if is_launch else motor_cont_lim
-
-#         if "candidates" in p:
-#             evaluated = [eval_point(c, THR_limit, I_limit) for c in p["candidates"]]
-#             valid = [ep for ok, ep in evaluated if ok]
-#             chosen = min(valid or [ep for _, ep in evaluated], key=lambda ep: ep["energy"])
-#         else:
-#             _, chosen = eval_point(p, THR_limit, I_limit)
-
-#         if chosen["throttle"] > THR_limit:
-#             failures.append(f"{name} throttle")
-#         if chosen["current"] > I_limit:
-#             failures.append(f"{name} {'burst' if is_launch else 'thermal'} current")
-#         if chosen["battery_current"] > cfg.I_LIM_BATT:
-#             failures.append(f"{name} battery current")
-
-#         E += chosen["energy"]
-#         phases[name] = chosen
-
-#     # 3. Verify total mission energy fits within usable battery capacity
-#     if E > cfg.E_PACK * cfg.USABLE_BATT:
-#         failures.append("usable battery energy")
-
-#     # 4. Verify launch thrust margin at minimum battery voltage
-#     v_launch = points[cfg.LAUNCH_PHASE]["V"]
-#     T_climb = points[cfg.LAUNCH_PHASE]["thrust"]
-#     T_target = cfg.T_LAUNCH_MARGIN * T_climb
-#     T_max, I_max = full_throttle(D, P, v_launch, motor)
-
-#     if T_max >= T_target:
-#         RPM_req, q_req = prop_operating_point(D, P, v_launch, T_target)
-#         I_launch, _, P_launch = motor_point(motor, RPM_req, q_req)
-#         I_batt_launch = n_motors * P_launch / cfg.U_BATT_MIN
-#     else:
-#         failures.append("launch thrust")
-#         I_launch = I_max
-#         I_batt_launch = n_motors * (cfg.U_BATT_MIN * I_max / cfg.ETA_ESC) / cfg.U_BATT_MIN
-
-#     if I_launch > motor_burst_lim:
-#         failures.append("launch motor current")
-#     if I_batt_launch > cfg.I_LIM_BATT:
-#         failures.append("launch battery current")
-
-#     # 5. Verify One-Engine-Inoperative (OEI) safety if multi-motor
-#     oei_margin = None
-#     if n_motors > 1 and cfg.REQUIRE_ONE_MOTOR_OUT:
-#         T_one, I_one = full_throttle(D, P, cfg.OEI_SPEED, motor)
-#         oei_margin = T_one / (cfg.OEI_DRAG_FACTOR * drag(cfg.OEI_SPEED, None, m, n_motors))
-#         if oei_margin < 1:
-#             failures.append("one motor out thrust")
-#         if I_one > motor_burst_lim:
-#             failures.append("one motor out current")
-
-#     return dict(prop=f"{D}x{P}", motor=motor_name, energy=E, ok=not failures, failures=failures,
-#                 margin=T_max / T_climb, t_max=T_max, i_full=I_launch, i_batt=I_batt_launch,
-#                 oei=oei_margin, phases=phases)
-
 def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
     """Mission energy, feasibility, and per-phase breakdown for one prop + motor."""
     motor = cfg.MOTORS[motor_name]
@@ -318,7 +237,7 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
     wind_oh = getattr(cfg, "LOITER_WIND_OVERHEAD", 0.0)
     E, failures, phases = 0.0, [], {}
 
-    # 1. Check motor voltage rating against battery series cell count
+    # Check motor voltage rating against battery series cell count
     if motor[4] is not None and cfg.CELLS_SERIES > motor[4]:
         failures.append("max S cells")
 
@@ -336,7 +255,7 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
                     "battery_current": I_batt, "p_heat": P_heat,
                     "power": P_batt_gross, "energy": e}
 
-    # 2. Sum per-phase energy and verify thermal / throttle / continuous-vs-pulse battery limits
+    # Sum per-phase energy and verify thermal / throttle / continuous-vs-pulse battery limits
     for name, p in points.items():
         is_launch = (name == cfg.LAUNCH_PHASE)
         THR_limit = cfg.THR_MAX_CLIMB if is_launch else cfg.THR_MAX_CRUISE
@@ -367,7 +286,7 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
         E += chosen["energy"]
         phases[name] = chosen
 
-    # 3. Verify total mission energy fits within usable battery capacity
+    # Verify total mission energy fits within usable battery capacity
     if not np.isfinite(E) or E > cfg.E_PACK * cfg.USABLE_BATT:
         failures.append("usable battery energy")
 
@@ -411,7 +330,7 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
             if I_batt_e > I_batt_pulse_lim:
                 failures.append("rail exit battery current")
 
-    # 5. Verify One-Engine-Inoperative (OEI) safety if multi-motor (n_motors=1 for pack sag)
+    # Verify One-Engine-Inoperative (OEI) safety if multi-motor (n_motors=1 for pack sag)
     oei_margin = None
     if n_motors > 1 and cfg.REQUIRE_ONE_MOTOR_OUT:
         T_one, I_one = full_throttle(D, P, cfg.OEI_SPEED, motor, n_motors=1)
@@ -442,7 +361,6 @@ def run_sizing(m=cfg.M, n_motors=cfg.N_MOTORS, v_wind=cfg.V_WIND, phases=cfg.PHA
         for motor_name in cfg.MOTORS:
             results.append(evaluate(D, P, motor_name, points, m, n_motors))
 
-    # results.sort(key=lambda r: (not r["ok"], round(r["energy"], 1)))
     results.sort(key=lambda r: (
         not r["ok"],
         round(r["energy"], 1) if np.isfinite(r["energy"]) else float("inf"),
@@ -547,5 +465,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-
 # %%

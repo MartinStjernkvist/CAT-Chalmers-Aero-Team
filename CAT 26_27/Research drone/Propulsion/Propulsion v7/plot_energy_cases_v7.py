@@ -14,12 +14,6 @@ CONFIGS = {
     2: None,
 }
 
-# CASES = {
-#     "Calm air\n(0 m/s)":                    dict(wind=0),
-#     "Moderate wind\n(+8 m/s home)":         dict(wind=8),
-#     "Headwind out\n(-15 m/s)":              dict(wind=-15),
-#     "Headwind home\n(+15 m/s)":             dict(wind=15),
-# }
 CASES = {
     "Calm air\n(0 m/s)":             dict(wind=0,   delta_m=0.0),
     "Moderate wind\n(+8 m/s home)":  dict(wind=8,   delta_m=0.0),
@@ -39,26 +33,7 @@ def mission_energy(config, case, m, n_motors):
         for p in phases:
             if p["name"] == "loiter":
                 p["duration"] = spec["loiter_min"] * 60
-
-    # D, P, motor = config
-    # if v_wind_out == v_wind_home:
-    #     points = ps.evaluate_prop(D, P, m=m, n_motors=n_motors, v_wind=v_wind_out, phases=phases)
-    # else:
-    #     pts_out = ps.evaluate_prop(D, P, m=m, n_motors=n_motors, v_wind=v_wind_out, phases=phases)
-    #     pts_home = ps.evaluate_prop(D, P, m=m, n_motors=n_motors, v_wind=v_wind_home, phases=phases)
-    #     if pts_out is None or pts_home is None:
-    #         return np.nan
-    #     points = {
-    #         p["name"]: (pts_home[p["name"]] if p.get("leg") == "home" else pts_out[p["name"]])
-    #         for p in phases
-    #     }
-
-    # if points is None:
-    #     return np.nan
-    # res = ps.evaluate(D, P, motor, points, m=m, n_motors=n_motors)
-    # blocked = ("throttle", "current", "cells")
-    # return np.nan if any(any(b in f for b in blocked) for f in res["failures"]) else res["energy"]
-    
+ 
     m_case = m + spec.get("delta_m", 0.0)
     D, P, motor = config
     if v_wind_out == v_wind_home:
