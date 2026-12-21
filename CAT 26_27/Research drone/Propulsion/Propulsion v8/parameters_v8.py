@@ -36,9 +36,9 @@ AIRFRAMES = {
                    a_wing=0.44, 
                    mac=0.22, 
                    v_ref_openvsp=53.0,
-                   e_oswald=0.78, 
+                   e_oswald=0.964, 
                    c_l_max=1.2 * 0.85, 
-                   d_over_q=0.44 * 0.02028 + D_OVER_Q_EXTRA),
+                   d_over_q=0.44 * 0.01961 + D_OVER_Q_EXTRA),
 }
 ACTIVE_AIRFRAME = AIRFRAMES["v2"]
 

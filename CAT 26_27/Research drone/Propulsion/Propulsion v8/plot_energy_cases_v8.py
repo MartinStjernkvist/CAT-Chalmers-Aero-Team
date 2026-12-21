@@ -8,7 +8,7 @@ import parameters_v8 as cfg     # Match your actual filename on disk
 import prop_sizing_v8 as ps     # Match your actual filename on disk
 
 FONT_SIZE = 11
-SPRINT_V_AIR_CAP = 45        # [m/s] Set to None to enforce uncapped 10-min sprint
+SPRINT_V_AIR_CAP = 47        # [m/s] Set to None to enforce uncapped 10-min sprint
 INCLUDE_CLIMB_IN_ETA = False    # True adds the 30 s (0.5 min) climb phase to ETA
 
 # Optional per-architecture overrides; None falls back to cfg.SHOW_CONFIG or auto-recommended

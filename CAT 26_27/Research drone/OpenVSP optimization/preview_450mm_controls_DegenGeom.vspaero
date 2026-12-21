@@ -1,0 +1,36 @@
+Sref = 0.440000 
+Cref = 0.220000 
+Bref = 2.000000 
+X_cg = 0.077000 
+Y_cg = 0.000000 
+Z_cg = 0.000000 
+Mach = 0.108728 
+AoA = 0.000000 
+Beta = 0.000000 
+Vinf = 37.000000 
+Rho = 1.225000 
+ReCref = 550911.602210, 700000.000000 
+ClMax = 1.250000 
+MaxTurningAngle = -1.000000 
+Symmetry = NO 
+FarDist = -1.000000 
+NumWakeNodes = 64 
+WakeIters = 3 
+NumberOfControlGroups = 3 
+Aileron
+WingGeom_Surf0_Aileron,WingGeom_Surf1_Aileron
+1, 1
+0
+Elevator
+WingGeom_Surf0_Elevator,WingGeom_Surf1_Elevator
+1, 1
+0
+Rudder
+WingGeom_Surf0_Rudder,WingGeom_Surf1_Rudder
+1, 1
+0
+Preconditioner = Matrix 
+Karman-Tsien Correction = Y 
+Stability Type = 1 
+NumberOfQuadTrees = 1 
+1 2 0.000000 

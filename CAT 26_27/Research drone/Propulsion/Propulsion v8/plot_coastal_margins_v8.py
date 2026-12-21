@@ -10,7 +10,7 @@ import prop_sizing_v8 as ps
 FONT_SIZE = 12
 CONFIG = (15, 16, "Scorpion SII-4025-520KV")
 N_MOTORS = 1
-SPRINT_V_AIR_CAP = 45   # [m/s] Set to None to force original 10-min ground speed
+SPRINT_V_AIR_CAP = 47   # [m/s] Set to None to force original 10-min ground speed
 INCLUDE_CLIMB_IN_ETA = False  # True adds the 30 s (0.5 min) climb phase to ETA
 
 SCENARIOS = {

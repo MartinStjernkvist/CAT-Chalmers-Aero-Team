@@ -1,0 +1,908 @@
+C:\Desktop\OpenVSP-3.40.0-win64-Python3.11\OpenVSP-3.40.0-win64\python\openvsp\openvsp\vspaero.exe -omp 4 -stab -dokt work_run_DegenGeom
+VSPAERO v.6.4.8 --- Compiled on: Jul 20 2024 at 00:22:13 PST 
+
+
+
+
+
+
+
+
+
+Initializing OPENMP for 4 threads 
+
+NumberOfThreads_: 4 
+
+Mach: 0.108728 
+
+AoA: 0.000000 
+
+ReCref_: 550911.602210 
+
+Sref            = 0.440000 
+
+Cref            = 0.220000 
+
+Bref            = 2.000000 
+
+X_cg            = 0.077000 
+
+Y_cg            = 0.000000 
+
+Z_cg            = 0.000000 
+
+Mach            = 0.108728 
+
+AoA             = 0.000000 
+
+Beta            = 0.000000 
+
+Vinf            = 37.000000 
+
+Vref            = 37.000000 
+
+Rho             = 1.225000 
+
+ReCref          = 550911.602210 
+
+ClMax           = 1.250000 
+
+Clo2D           = 0.000000 
+
+MaxTurningAngle = -1.000000 
+
+Symmetry        = NO  
+
+FarDist         = -1.000000 
+
+NumWakeNodes    = 64  
+
+WakeIters       = 3  
+
+NumberOfControlGroups = 3 
+
+ControlSurfaceGroup_[1].Name(): Aileron 
+
+There are 2 control surfaces in group: 1 
+
+Control surface(1): MainWing_Surf0_Aileron___ 
+
+Control surface(2): MainWing_Surf1_Aileron 
+
+Control surface(1) direction: 1.000000 
+
+Control surface(2) direction 1.000000 
+
+Control group deflection angle: 0.000000 
+
+ControlSurfaceGroup_[2].Name(): Elevator 
+
+There is 1 control surface in group: 2 
+
+Control Surface(1): HTail_Surf0_Elevator___ 
+
+Control surface(1) direction: 1.000000 
+
+Control group deflection angle: 0.000000 
+
+ControlSurfaceGroup_[3].Name(): Rudder 
+
+There are 2 control surfaces in group: 3 
+
+Control surface(1): VTail_Surf0_Rudder___ 
+
+Control surface(2): VTail_Surf1_Rudder 
+
+Control surface(1) direction: 1.000000 
+
+Control surface(2) direction 1.000000 
+
+Control group deflection angle: 0.000000 
+
+Number Of Surfaces: 5 
+
+GeomIDFlags are defined! 
+
+NumberOfDegenWings_: 5 
+
+NumberOfDegenBodies_: 0 
+
+Found: 0 Rotors 
+
+NumberOfDegenBodies_: 0 
+
+Working on reading wing: 1 --> Name: MainWing with GeomID: ETATNEDZCJ ... MainSurfNdx: 0 ... SymCopyNdx: 0 
+
+Working on reading wing: 2 --> Name: MainWing with GeomID: ETATNEDZCJ ... MainSurfNdx: 0 ... SymCopyNdx: 1 
+
+Working on reading wing: 3 --> Name: HTail with GeomID: CBXFOBPQMH ... MainSurfNdx: 0 ... SymCopyNdx: 0 
+
+Working on reading wing: 4 --> Name: VTail with GeomID: JHFOIPCRZC ... MainSurfNdx: 0 ... SymCopyNdx: 0 
+
+Working on reading wing: 5 --> Name: VTail with GeomID: JHFOIPCRZC ... MainSurfNdx: 0 ... SymCopyNdx: 1 
+
+NumberOfComponents_: 3 
+
+Done loading in geometry! 
+
+NumberOfSurfaces_: 5 
+
+NumberOfSurfaces_: 5 
+
+NumberOfKuttaNodes: 76 
+
+NumberOfComponents_: 3
+
+Total NumberOfNodes:      1148 
+
+Total NumberOfLoops:      2008 
+
+Total NumberOfEdges:      3151 
+
+Total NumberOfKuttaNodes: 76 
+
+NumberOfSurfacePatches_:  5 
+
+Total surface area: 0.512627 
+
+Minimum loop area constraint set to: 0.512627 
+
+Agglomerating mesh... 
+
+Grid:0 --> # loops:       2008 ...# Edges:       3151 ...# Nodes:       1148  
+
+Grid:1 --> # loops:       1004 ...# Edges:       2147 ...# Nodes:       1148  
+
+Merged 0 small loops out of 0 
+
+Grid:2 --> # loops:        268 ...# Edges:       1177 ...# Nodes:        914 
+
+Merged 0 small loops out of 0 
+
+NumberOfGridLevels_: 2 
+
+NumberOfSurfacePatches_: 5 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+Minimum loop area: 2.887157e-05 
+
+Setting surface edge cutoff to: 5.373227e-07 
+
+Number Of Trailing Vortices: 76 
+
+VSPGeom().NumberOfComponents(): 3 
+
+NumberOfComponentGroups_: 1 
+
+Found 5 lifting surfaces for component group: 1 
+
+Model type is VLM_MODEL... and not VSPGEOM_SURFACE 
+
+Model type is VLM_MODEL... and not VSPGEOM_SURFACE 
+
+Model type is VLM_MODEL... and not VSPGEOM_SURFACE 
+
+AllComponentsAreFixed_: 1 
+
+Model type: VLM 
+
+NumberOfTotalWakeResidualNodes_: 15048 
+
+NumberOfEquations_: 1004 
+
+No high lift data file found... 
+
+Creating matrix preconditioners data structure... 
+
+Starting at level: 2 
+
+Level: 2 has MaxLoops of: 4 
+
+Starting at level: 2 
+
+Created: 5 Matrix preconditioners 
+
+Min matrix: 198 Loops 
+
+Max matrix: 202 Loops 
+
+Avg matrix: 200 Loops 
+
+
+
+NumberOfVortexLoops_: 1004 
+
+NumberOfEngineFaces_: 0 
+
+VSPGeom().NumberOfSurfaces(): 0 
+
+Done with setup... 
+
+Calculating Stability Derivatives... 
+
+Calculating stability derivative case: 1 of 7 
+
+Creating interaction lists... 
+
+
+
+Forward sweep... 
+
+1000 / 1004 
+The Forward Speed Up Ratio: 1.578753 
+
+Backward sweep... 
+
+Working on level 2 of 2 
+
+
+Total Speed Up Ratio: 4.669059 
+
+
+
+
+
+WakeAngle_: 1.000000 -0.000000 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 0.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    0.93078 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.70963 / -1.00000   ...  Max:    0.22115 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -0.94217 / -1.00000   ...  Max:   -0.01139 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     3 ... Red:   -1.21694 / -1.00000   ...  Max:   -0.28616 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   0.00000   0.00000   0.09023   0.01362   0.00042   0.01404   0.00042   0.01404  -0.00009   6.40420   0.67674   0.01404  -0.00009   0.09023   0.00330  -0.00589  -0.00010   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.28020 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.15885 / -1.00000   ...  Max:   -0.43905 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.41766 / -1.00000   ...  Max:   -0.69786 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.82501 / -1.00000   ...  Max:   -1.10521 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.07390 / -1.00000   ...  Max:   -1.35410 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   0.00000   0.00000   0.10329   0.01363   0.00050   0.01413   0.00050   0.01414  -0.00003   7.28764   0.74723   0.01413  -0.00003   0.10329   0.00004  -0.00337  -0.00001   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.28835 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.25222 / -1.00000   ...  Max:   -1.54057 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.60888 / -1.00000   ...  Max:   -1.89723 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.94104 / -1.00000   ...  Max:   -2.22938 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -1.13962 / -1.00000   ...  Max:   -2.42797 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   0.00000   0.00000   0.10415   0.01363   0.00051   0.01414   0.00053   0.01416  -0.00002   7.34294   0.74550   0.01414  -0.00002   0.10415   0.00002  -0.00271  -0.00001   0.00000
+
+
+
+Calculating stability derivative case: 2 of 7 
+
+WakeAngle_: 0.999848 -0.000000 0.017452 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 1.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    1.03931 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.68775 / -1.00000   ...  Max:    0.35156 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -0.83458 / -1.00000   ...  Max:    0.20473 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     3 ... Red:   -1.14414 / -1.00000   ...  Max:   -0.10483 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   1.00000   0.00000   0.17245   0.01378   0.00117   0.01495   0.00128   0.01506   0.00071  11.52559   0.88883   0.01194   0.00071   0.17269   0.00428  -0.02207   0.00032   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.10404 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.18485 / -1.00000   ...  Max:   -0.28889 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.42488 / -1.00000   ...  Max:   -0.52893 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.79971 / -1.00000   ...  Max:   -0.90375 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.35261 / -1.00000   ...  Max:   -1.45665 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   1.00000   0.00000   0.19347   0.01383   0.00142   0.01525   0.00149   0.01532   0.00007  12.68269   0.92364   0.01187   0.00007   0.19371   0.00004  -0.01608   0.00003   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.24797 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.50309 / -1.00000   ...  Max:   -1.75107 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.75845 / -1.00000   ...  Max:   -2.00642 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -1.04598 / -1.00000   ...  Max:   -2.29395 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   1.00000   0.00000   0.19394   0.01383   0.00143   0.01526   0.00152   0.01535   0.00002  12.69998   0.91787   0.01188   0.00002   0.19418   0.00002  -0.01598   0.00001   0.00000
+
+
+
+Calculating stability derivative case: 3 of 7 
+
+WakeAngle_: 0.999848 -0.017452 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 0.000000 ... Beta: 1.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    0.93276 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.69419 / -1.00000   ...  Max:    0.23857 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -0.90407 / -1.00000   ...  Max:    0.02869 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     3 ... Red:   -1.20068 / -1.00000   ...  Max:   -0.26792 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   0.00000   1.00000   0.09019   0.01362   0.00043   0.01405   0.00018   0.01380  -0.00241   6.39634   0.66054   0.01400  -0.00266   0.09019   0.00365  -0.00481  -0.00121   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.28267 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.16421 / -1.00000   ...  Max:   -0.44688 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.40402 / -1.00000   ...  Max:   -0.68669 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.63467 / -1.00000   ...  Max:   -0.91734 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.05882 / -1.00000   ...  Max:   -1.34149 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   0.00000   1.00000   0.10342   0.01363   0.00052   0.01415   0.00035   0.01398  -0.00292   7.28646   0.72143   0.01410  -0.00316   0.10342   0.00021  -0.00361  -0.00140   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.07428 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.33843 / -1.00000   ...  Max:   -1.41271 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.68791 / -1.00000   ...  Max:   -1.76219 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.94987 / -1.00000   ...  Max:   -2.02415 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -1.33260 / -1.00000   ...  Max:   -2.40688 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   0.00000   1.00000   0.10412   0.01364   0.00053   0.01416   0.00040   0.01404  -0.00317   7.32948   0.71661   0.01411  -0.00342   0.10412   0.00024  -0.00260  -0.00152   0.00000
+
+
+
+Calculating stability derivative case: 4 of 7 
+
+WakeAngle_: 1.000000 -0.000000 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 0.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    1.03179 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.82039 / -1.00000   ...  Max:    0.21140 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -1.19334 / -1.00000   ...  Max:   -0.16156 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   0.00000   0.00000   0.09709   0.01365  -0.00014   0.01352   0.00081   0.01446  -0.00070   7.16060  -2.40544   0.01352  -0.00070   0.09709   0.01748  -0.01618  -0.00019   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.17985 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.22858 / -1.00000   ...  Max:   -0.40843 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.53955 / -1.00000   ...  Max:   -0.71941 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.78825 / -1.00000   ...  Max:   -0.96810 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.10889 / -1.00000   ...  Max:   -1.28874 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   0.00000   0.00000   0.10315   0.01365  -0.00009   0.01356   0.00076   0.01441   0.00011   7.58212  -4.09028   0.01356   0.00011   0.10315   0.01569  -0.00380   0.00022   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.09689 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.21031 / -1.00000   ...  Max:   -1.30720 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.47770 / -1.00000   ...  Max:   -1.57459 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.77468 / -1.00000   ...  Max:   -1.87157 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -1.01976 / -1.00000   ...  Max:   -2.11665 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   0.00000   0.00000   0.10402   0.01365  -0.00009   0.01356   0.00079   0.01444   0.00024   7.64862  -3.97310   0.01356   0.00024   0.10402   0.01554  -0.00237   0.00028   0.00000
+
+
+
+Calculating stability derivative case: 5 of 7 
+
+WakeAngle_: 1.000000 -0.000000 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 0.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    0.94107 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.73221 / -1.00000   ...  Max:    0.20886 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -0.93637 / -1.00000   ...  Max:    0.00470 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     3 ... Red:   -1.19282 / -1.00000   ...  Max:   -0.25176 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   0.00000   0.00000   0.11048   0.01363   0.00014   0.01377   0.00045   0.01408   0.00053   7.99940   3.05132   0.01377   0.00053   0.11048   0.00383  -0.05618   0.00019   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.24483 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.14134 / -1.00000   ...  Max:   -0.38617 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.55660 / -1.00000   ...  Max:   -0.80143 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.89260 / -1.00000   ...  Max:   -1.13743 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.12562 / -1.00000   ...  Max:   -1.37045 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   0.00000   0.00000   0.12682   0.01365   0.00027   0.01392   0.00060   0.01424   0.00012   9.08490   2.03712   0.01392   0.00012   0.12682   0.00000  -0.05474   0.00006   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.35970 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.27435 / -1.00000   ...  Max:   -1.63405 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.66926 / -1.00000   ...  Max:   -2.02897 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.93701 / -1.00000   ...  Max:   -2.29671 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -1.20545 / -1.00000   ...  Max:   -2.56515 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   0.00000   0.00000   0.12767   0.01365   0.00029   0.01394   0.00061   0.01426   0.00002   9.13821   1.98962   0.01394   0.00002   0.12767   0.00001  -0.05467   0.00001   0.00000
+
+
+
+Calculating stability derivative case: 6 of 7 
+
+WakeAngle_: 1.000000 -0.000000 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 0.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    0.93366 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.69867 / -1.00000   ...  Max:    0.23499 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -0.92956 / -1.00000   ...  Max:    0.00410 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     3 ... Red:   -1.18563 / -1.00000   ...  Max:   -0.25197 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   0.00000   0.00000   0.08997   0.01362   0.00035   0.01398   0.00046   0.01409   0.00383   6.41404   0.80148   0.01398   0.00383   0.08997   0.00244  -0.00828   0.00183   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.24300 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.15992 / -1.00000   ...  Max:   -0.40292 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.34350 / -1.00000   ...  Max:   -0.58650 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.77710 / -1.00000   ...  Max:   -1.02010 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.05779 / -1.00000   ...  Max:   -1.30079 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   0.00000   0.00000   0.10356   0.01364   0.00042   0.01406   0.00056   0.01420   0.00507   7.34376   0.88808   0.01406   0.00507   0.10356  -0.00123  -0.00386   0.00249   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.23590 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.22476 / -1.00000   ...  Max:   -1.46066 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.66704 / -1.00000   ...  Max:   -1.90294 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.93499 / -1.00000   ...  Max:   -2.17088 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -1.11494 / -1.00000   ...  Max:   -2.35084 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   0.00000   0.00000   0.10426   0.01364   0.00043   0.01407   0.00057   0.01421   0.00512   7.38919   0.88641   0.01407   0.00512   0.10426  -0.00121  -0.00300   0.00251   0.00000
+
+
+
+Calculating stability derivative case: 7 of 7 
+
+WakeAngle_: 1.000000 -0.000000 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.208728 ... Alpha: 0.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    0.93839 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.70816 / -1.00000   ...  Max:    0.23024 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -0.93961 / -1.00000   ...  Max:   -0.00122 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     3 ... Red:   -1.21766 / -1.00000   ...  Max:   -0.27927 / 0.56820    ... KTRes: 0.00000    
+        1   0.20873   0.00000   0.00000   0.09187   0.01362   0.00043   0.01405   0.00043   0.01405  -0.00008   6.51265   0.67783   0.01405  -0.00008   0.09187   0.00332  -0.00606  -0.00009   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.27302 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.16007 / -1.00000   ...  Max:   -0.43309 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.41685 / -1.00000   ...  Max:   -0.68986 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.82422 / -1.00000   ...  Max:   -1.09724 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.07680 / -1.00000   ...  Max:   -1.34982 / 0.56820    ... KTRes: 0.00000    
+        2   0.20873   0.00000   0.00000   0.10506   0.01364   0.00051   0.01415   0.00052   0.01416  -0.00003   7.40220   0.74726   0.01415  -0.00003   0.10506   0.00004  -0.00348  -0.00001   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.28734 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.25363 / -1.00000   ...  Max:   -1.54097 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.61338 / -1.00000   ...  Max:   -1.90072 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.94990 / -1.00000   ...  Max:   -2.23724 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -1.14399 / -1.00000   ...  Max:   -2.43132 / 0.56820    ... KTRes: 0.00000    
+        3   0.20873   0.00000   0.00000   0.10593   0.01364   0.00052   0.01416   0.00054   0.01418  -0.00002   7.45811   0.74576   0.01416  -0.00002   0.10593   0.00002  -0.00283  -0.00001   0.00000
+
+
+
+Calculating Control Derivatives... 
+
+Calculating control derivative case: 1 of 3 
+
+WakeAngle_: 1.000000 -0.000000 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 0.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    0.96174 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.75501 / -1.00000   ...  Max:    0.20674 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -1.01420 / -1.00000   ...  Max:   -0.05246 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   0.00000   0.00000   0.08841   0.01363   0.00054   0.01417   0.00055   0.01418  -0.00053   6.21634   0.50048   0.01417  -0.00053   0.08841   0.01114  -0.01293  -0.00041   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.06242 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.27943 / -1.00000   ...  Max:   -0.34186 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.52850 / -1.00000   ...  Max:   -0.59092 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.78010 / -1.00000   ...  Max:   -0.84252 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.08830 / -1.00000   ...  Max:   -1.15073 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   0.00000   0.00000   0.10239   0.01364   0.00055   0.01418   0.00056   0.01419  -0.00005   7.19725   0.66696   0.01418  -0.00005   0.10239   0.00599  -0.00365  -0.00012   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.13935 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.16189 / -1.00000   ...  Max:   -1.30124 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.43860 / -1.00000   ...  Max:   -1.57796 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.75542 / -1.00000   ...  Max:   -1.89477 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -0.96271 / -1.00000   ...  Max:   -2.10206 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     5 ... Red:   -1.35966 / -1.00000   ...  Max:   -2.49901 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   0.00000   0.00000   0.10417   0.01364   0.00056   0.01420   0.00058   0.01421   0.00006   7.31520   0.67411   0.01420   0.00006   0.10417   0.00575  -0.00261  -0.00006   0.00000
+
+Calculating control derivative case: 2 of 3 
+
+WakeAngle_: 1.000000 -0.000000 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 0.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    0.92239 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.71509 / -1.00000   ...  Max:    0.20731 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -0.93655 / -1.00000   ...  Max:   -0.01416 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     3 ... Red:   -1.21110 / -1.00000   ...  Max:   -0.28871 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   0.00000   0.00000   0.09477   0.01362   0.00040   0.01401   0.00042   0.01403   0.00009   6.73946   0.78852   0.01401   0.00009   0.09477   0.00339  -0.02618  -0.00001   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.28386 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.14954 / -1.00000   ...  Max:   -0.43340 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.45658 / -1.00000   ...  Max:   -0.74044 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.84258 / -1.00000   ...  Max:   -1.12644 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.05430 / -1.00000   ...  Max:   -1.33817 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   0.00000   0.00000   0.10817   0.01363   0.00048   0.01412   0.00053   0.01416   0.00001   7.64156   0.84082   0.01412   0.00001   0.10817   0.00005  -0.02407   0.00001   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.30199 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.26228 / -1.00000   ...  Max:   -1.56427 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.65147 / -1.00000   ...  Max:   -1.95346 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.93222 / -1.00000   ...  Max:   -2.23421 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -1.16512 / -1.00000   ...  Max:   -2.46711 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   0.00000   0.00000   0.10914   0.01363   0.00049   0.01413   0.00055   0.01418  -0.00001   7.70363   0.83802   0.01413  -0.00001   0.10914   0.00002  -0.02360  -0.00001   0.00000
+
+Calculating control derivative case: 3 of 3 
+
+WakeAngle_: 1.000000 -0.000000 0.000000 
+
+Xmax_ - Xmin_: 1.094966 
+
+Ymax_ - Ymin_: 2.000000 
+
+Zmax_ - Zmin_: 0.160000 
+
+
+
+Wake FarDist set to: 2.000000 
+
+
+
+SigmaAvg_: 0.041867 
+
+There are:          5 Vortex Sheets 
+
+Creating vortex sheet data... 
+
+There are:         20 kutta nodes for vortex sheet:          1  
+
+There are:         20 kutta nodes for vortex sheet:          2  
+
+There are:         16 kutta nodes for vortex sheet:          3  
+
+There are:         10 kutta nodes for vortex sheet:          4  
+
+There are:         10 kutta nodes for vortex sheet:          5  
+
+Found a TE node that is common between vortex sheets: 1 and 2 
+
+Done creating vortex sheet data... 
+
+Solving... Mach: 0.108728 ... Alpha: 0.000000 ... Beta: 0.000000 
+
+
+
+  Iter      Mach       AoA      Beta      CLtot      CDo       CDi      CDtot     CDt      CDtot_t    CStot      L/D        E       CFxtot    CFytot    CFztot    CMxtot    CMytot    CMztot    T/QS 
+
+Wake Iter:     1 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:    0.93134 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     1 ... Red:   -0.71060 / -1.00000   ...  Max:    0.22074 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     2 ... Red:   -0.94379 / -1.00000   ...  Max:   -0.01245 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     1 / 3     ... GMRES Iter:     3 ... Red:   -1.22284 / -1.00000   ...  Max:   -0.29150 / 0.56820    ... KTRes: 0.00000    
+        1   0.10873   0.00000   0.00000   0.09012   0.01362   0.00042   0.01404   0.00042   0.01404  -0.00167   6.39335   0.66604   0.01404  -0.00167   0.09012   0.00337  -0.00502  -0.00086   0.00000
+
+Wake Iter:     2 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -0.28563 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     1 ... Red:   -0.15963 / -1.00000   ...  Max:   -0.44527 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     2 ... Red:   -0.43432 / -1.00000   ...  Max:   -0.71995 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     3 ... Red:   -0.82633 / -1.00000   ...  Max:   -1.11196 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     2 / 3     ... GMRES Iter:     4 ... Red:   -1.06600 / -1.00000   ...  Max:   -1.35164 / 0.56820    ... KTRes: 0.00000    
+        2   0.10873   0.00000   0.00000   0.10324   0.01363   0.00050   0.01414   0.00051   0.01414  -0.00199   7.28047   0.73563   0.01414  -0.00199   0.10324   0.00017  -0.00327  -0.00096   0.00000
+
+Wake Iter:     3 / 3     ... GMRES Iter:     0 ... Red:    0.00000 / -1.00000   ...  Max:   -1.25283 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     1 ... Red:   -0.29955 / -1.00000   ...  Max:   -1.55238 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     2 ... Red:   -0.62845 / -1.00000   ...  Max:   -1.88128 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     3 ... Red:   -0.93627 / -1.00000   ...  Max:   -2.18910 / 0.56820    ... KTRes: 0.00000    
+Wake Iter:     3 / 3     ... GMRES Iter:     4 ... Red:   -1.20649 / -1.00000   ...  Max:   -2.45932 / 0.56820    ... KTRes: 0.00000    
+        3   0.10873   0.00000   0.00000   0.10413   0.01364   0.00051   0.01415   0.00053   0.01417  -0.00212   7.33725   0.73289   0.01415  -0.00212   0.10413   0.00016  -0.00259  -0.00103   0.00000
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Total setup and solve time: 13.187000 seconds 
+
+Done
