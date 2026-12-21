@@ -11,16 +11,19 @@ FONT_SIZE = 12
 
 # Optional per-architecture overrides; None falls back to cfg.SHOW_CONFIG or auto-recommended
 CONFIGS = {
-    1: cfg.SHOW_CONFIG,
+    # 1: cfg.SHOW_CONFIG,
     # 2: None,
-    1: (16, 18, "X4130 380")
+    1: (16, 17, "Scorpion SII-4025-520KV")
 }
 
 CASES = {
-    "Calm air\n(0 m/s)":            dict(wind=0),
-    "Moderate wind\n(+8 m/s home)": dict(wind=8),
-    "Headwind out\n(-15 m/s)":      dict(wind=-15),
-    "Headwind home\n(+15 m/s)":     dict(wind=15),
+    "Calm air\n(0 m/s)":      dict(wind=0),
+    "10 m/s out\n(tw home)":  dict(wind=-10),
+    "10 m/s out\n(0 m/s home)":  dict(wind_out=-10, wind_home=0),
+    "10 m/s\nboth ways":      dict(wind_out=-10, wind_home=10),
+    "15 m/s out\n(tw home)":  dict(wind=-15),
+    "15 m/s\n(0 m/s home)":      dict(wind_out=-15, wind_home=0),
+    "15 m/s\nboth ways":      dict(wind_out=-15, wind_home=15),
 }
 
 _FAIL_TAGS = (
@@ -63,13 +66,26 @@ def mission_energy(config, spec, m, n_motors):
 
     m_case = m + spec.get("delta_m", 0)
     D, P, motor = config
+    # if v_wind_out == v_wind_home:
+    #     points = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors, v_wind=v_wind_out, phases=phases)
+    # else:
+    #     pts_out = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors, v_wind=v_wind_out, phases=phases)
+    #     pts_home = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors, v_wind=v_wind_home, phases=phases)
+    #     if pts_out is None or pts_home is None:
+    #         return np.nan, ["unreachable speed/thrust"]
+    #     points = {
+    #         p["name"]: (pts_home[p["name"]] if p.get("leg") == "home" else pts_out[p["name"]])
+    #         for p in phases
+    #     }
+    
     if v_wind_out == v_wind_home:
-        points = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors, v_wind=v_wind_out, phases=phases)
+            points = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors,
+                                      v_wind=v_wind_out, phases=phases, reverse_wind=False)
     else:
-        pts_out = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors, v_wind=v_wind_out, phases=phases)
-        pts_home = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors, v_wind=v_wind_home, phases=phases)
-        if pts_out is None or pts_home is None:
-            return np.nan, ["unreachable speed/thrust"]
+        pts_out = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors,
+                                    v_wind=v_wind_out, phases=phases, reverse_wind=False)
+        pts_home = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors,
+                                    v_wind=v_wind_home, phases=phases, reverse_wind=False)
         points = {
             p["name"]: (pts_home[p["name"]] if p.get("leg") == "home" else pts_out[p["name"]])
             for p in phases

@@ -44,8 +44,8 @@ OEI_DRAG_FACTOR = 1.15
 # ==============================================================================
 M = 4
 
-SPAN = 1.9
-A_WING = 0.42
+SPAN = 2
+A_WING = 0.44
 MAC = 0.22
 V_REF_OPENVSP = 53
 
@@ -55,14 +55,14 @@ C_L_MAX_MARGIN = 0.85
 C_L_MAX = 1.2 * C_L_MAX_MARGIN
 
 S_WET_FUSELAGE_OPENVSP = 0.28
-S_WET_WING_OPENVSP = 0.79
+S_WET_WING_OPENVSP = 0.83
 S_WET_TAILBOOM_OPENVSP = 0.06
 S_WET_TAIL_HORIZONTAL_OPENVSP = 0.15
 S_WET_TAIL_VERTICAL_OPENVSP = 0.12
 
 S_WET = S_WET_FUSELAGE_OPENVSP + S_WET_WING_OPENVSP + 2 * S_WET_TAILBOOM_OPENVSP + S_WET_TAIL_HORIZONTAL_OPENVSP + S_WET_TAIL_VERTICAL_OPENVSP
 
-C_D_OPENVSP = 0.02064
+C_D_OPENVSP = 0.02028
 
 D_OVER_Q_EXTRA = 0.0005
 D_OVER_Q = A_WING * C_D_OPENVSP + D_OVER_Q_EXTRA
@@ -85,6 +85,7 @@ CELLS_PARALLEL = 2
 # Amprius SA08 - see ELECTRONICS folder on Drive
 CELL_ENERGY = 36.72
 U_CELL_MIN = 3.2
+U_CELL_SPRINT = 3.5
 I_CELL_MARGIN = 0.5
 I_CELL_CONTINUOUS = 54.0 * I_CELL_MARGIN
 I_CELL_PULSE = 86.4 * I_CELL_MARGIN
@@ -94,6 +95,7 @@ R_BATT_OHM = R_BATT_CELL_OHM + R_BATT_WIRING_OHM
 USABLE_BATT = 0.7
 
 U_BATT_MIN = CELLS_SERIES * U_CELL_MIN
+U_BATT_SPRINT = CELLS_SERIES * U_CELL_SPRINT
 E_PACK = CELLS_SERIES * CELLS_PARALLEL * CELL_ENERGY
 
 P_AVIONICS = 22
@@ -105,12 +107,13 @@ ETA_BEC = 0.9
 # ==============================================================================
 # MISSION PROFILE & SEARCH SPACE
 # ==============================================================================
-DIAMETERS = [14, 15, 16, 17, 18, 19, 20]
-PITCHES = [13, 14, 15, 16, 17, 18]
+DIAMETERS = [14, 15, 16, 17, 18]
+PITCHES = [14, 15, 16, 17, 18]
 
 # Positive = tailwind on outbound leg, headwind on return leg [m/s]
 V_WIND = -15.0
 # V_WIND = 0
+WIND_REVERSES_ON_RETURN = True
 
 V_LAUNCH_EXIT = 14
 
@@ -168,13 +171,13 @@ I_CONT_FRACTION = 0.6
 V_OPT_STEP = 1 
 V_OPT_MAX = 55
 
-THR_MAX_CRUISE = 0.85
+THR_MAX_CRUISE = 0.9
 THR_MAX_CLIMB = 0.8
 
 # Energy band (+2%) within which highest launch margin wins
 E_TOLERANCE = 0.02
 
-ROWS_TO_SHOW = 25
+ROWS_TO_SHOW = 10
 LAUNCH_PHASE = "climb"
 
 # ==============================================================================
@@ -189,21 +192,27 @@ MOTORS = {
     # "AT2814 1050": (1050, 0.035,  1.5,  50, None),
     # "AT2814 1200": (1200, 0.026,  1.8,  55, None),
     # "SW2814 1000": (1000, 0.029,  2.0,  55, 4),
-    "SW2814 1250": (1250, 0.0197, 2.98, 75, 4),
+    # "SW2814 1250": (1250, 0.0197, 2.98, 75, 4),
     "AT3520 550":  (550,  0.031,  1.1,  50, 6),
-    "AT3520 720":  (720,  0.020,  1.6,  70, 5),
-    "AT3520 850":  (850,  0.014,  2.0,  70, 4),
+    # "AT3520 720":  (720,  0.020,  1.6,  70, 5),
+    # "AT3520 850":  (850,  0.014,  2.0,  70, 4),
     "X3520 520":   (520,  0.030,  1.1,  70, 6),
-    "X3520 720":   (720,  0.019,  1.4,  72, 5),
-    "X3520 880":   (880,  0.015,  2.0,  84, 4),
+    # "X3520 720":   (720,  0.019,  1.4,  72, 5),
+    # "X3520 880":   (880,  0.015,  2.0,  84, 4),
     "AT3530 580":  (580,  0.018,  1.9,  65, 6),
     "X3525 650":   (650,  0.0152, 1.6,  90, 6),
     "AT4120 500":  (500,  0.021,  1.4,  65, 6),
     "AT4120 560":  (560,  0.017,  1.6,  70, 6),
-    "AT4125 450":  (450,  0.023,  1.3,  65, 6),
-    "AT4125 540":  (540,  0.016,  1.7,  75, 6),
-    "AT4130 380":  (380,  0.026,  1.2,  70, 8),
-    "AT4130 450":  (450,  0.019,  1.5,  80, 6),
+    # "AT4125 450":  (450,  0.023,  1.3,  65, 6),
+    # "AT4125 540":  (540,  0.016,  1.7,  75, 6),
+    # "AT4130 380":  (380,  0.026,  1.2,  70, 8),
+    # "AT4130 450":  (450,  0.019,  1.5,  80, 6),
     "X4120 465":   (465,  0.024,  1.3,  60, 6),
-    "X4130 380":   (380,  0.025,  1.2,  75, 8),
+    # "X4130 380":   (380,  0.025,  1.2,  75, 8),
+    "Scorpion SII-4025-520KV": (520, 0.016, 1.4, 100, 6),
+    "SunnySky X4130-III 520KV": (520, 0.0129, 2.5, 120, 6),
+    "Scorpion SII-4020-540KV": (540, 0.020, 1.22, 85, 6),
+    "T-Motor AT4125 540": (540, 0.014, 2.6, 85, 6),
+    "T-Motor AT4130 450": (450, 0.0168, 2.5, 75, 6),
+    "X4130 380":      (380, 0.0209, 1.47, 75,  6)
 }
