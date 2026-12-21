@@ -13,7 +13,8 @@ FONT_SIZE = 12
 CONFIGS = {
     # 1: cfg.SHOW_CONFIG,
     # 2: None,
-    1: (16, 17, "Scorpion SII-4025-520KV")
+    # 1: (16, 17, "Scorpion SII-4025-520KV")
+    1: (17, 18, "X4130 380")
 }
 
 CASES = {
