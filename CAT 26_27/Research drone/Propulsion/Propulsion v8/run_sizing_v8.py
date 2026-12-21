@@ -15,12 +15,14 @@ V_WIND_SWEEP = -15
 
 # In run_sizing.py
 from dataclasses import replace
+af0 = cfg.ACTIVE_AIRFRAME
+print(f"{'b[m]':>5} {'c[m]':>5} {'S[m2]':>6} {'AR':>5} {'Vs':>5} {'D/q':>8} {'E[Wh]':>7} {'OK?'}")
 
 for c in (0.16, 0.18, 0.20, 0.22):
     for b in np.arange(1.6, 2.81, 0.1):
         S = b * c
-        m = cfg.M + DM_PER_M * (b - B0)
-        v_stall = np.sqrt(m * ps.g / (0.5 * ps.rho * S * cfg.C_L_MAX))
+        m = af0.m + DM_PER_M * (b - B0)
+        v_stall = np.sqrt(m * ps.g / (0.5 * ps.rho * S * af0.c_l_max))
         if v_stall > cfg.V_LAUNCH_EXIT / 1.15:
             continue
 

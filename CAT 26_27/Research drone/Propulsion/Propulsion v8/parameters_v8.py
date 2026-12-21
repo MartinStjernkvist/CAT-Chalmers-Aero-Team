@@ -17,12 +17,28 @@ class Airframe:
     extra_cda_per_motor: float = 0.0004
     oei_speed: float = 23.0
     oei_drag_factor: float = 1.15
+    
+D_OVER_Q_EXTRA = 0.0005
+N_MOTORS = 1
+REQUIRE_ONE_MOTOR_OUT = True
 
 AIRFRAMES = {
-    "v1": Airframe(m=4.0, span=2.8, a_wing=0.56, mac=0.20, v_ref_openvsp=53.0,
-                   e_oswald=0.78, c_l_max=1.2 * 0.85, d_over_q=0.56 * 0.01942 + 0.0005),
-    "v2": Airframe(m=4.0, span=2.0, a_wing=0.44, mac=0.22, v_ref_openvsp=53.0,
-                   e_oswald=0.78, c_l_max=1.2 * 0.85, d_over_q=0.44 * 0.02028 + 0.0005),
+    "v1": Airframe(m=4.0, 
+                   span=2.8, 
+                   a_wing=0.56, 
+                   mac=0.20, 
+                   v_ref_openvsp=53.0,
+                   e_oswald=0.78, 
+                   c_l_max=1.2 * 0.85, 
+                   d_over_q=0.56 * 0.01942 + D_OVER_Q_EXTRA),
+    "v2": Airframe(m=4.0, 
+                   span=2.0, 
+                   a_wing=0.44, 
+                   mac=0.22, 
+                   v_ref_openvsp=53.0,
+                   e_oswald=0.78, 
+                   c_l_max=1.2 * 0.85, 
+                   d_over_q=0.44 * 0.02028 + D_OVER_Q_EXTRA),
 }
 ACTIVE_AIRFRAME = AIRFRAMES["v2"]
 
@@ -61,8 +77,8 @@ ETA_BEC = 0.9
 # ==============================================================================
 # MISSION PROFILE & SEARCH SPACE
 # ==============================================================================
-DIAMETERS = [14, 15, 16, 17, 18]
-PITCHES = [14, 15, 16, 17, 18]
+DIAMETERS = [11, 12, 13, 14, 15, 16, 17, 18]
+PITCHES = [13, 14, 15, 16, 17, 18]
 
 # Positive = tailwind on outbound leg, headwind on return leg [m/s]
 V_WIND = -15.0

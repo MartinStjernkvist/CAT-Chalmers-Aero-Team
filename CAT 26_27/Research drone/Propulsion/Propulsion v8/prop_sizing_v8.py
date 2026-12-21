@@ -10,10 +10,17 @@ mu_air = 1.81e-5
 g = 9.81
 rho = 1.225
 
+from dataclasses import replace
 
-def drag_area(v):
+def _get_airframe(airframe=None, m=None):
+    af = cfg.ACTIVE_AIRFRAME if airframe is None else airframe
+    return replace(af, m=float(m)) if m is not None else af
+
+
+def drag_area(v, airframe=None):
     """Scale OpenVSP reference D/q [m^2] with Re^-0.2 (matches Schlichting within 0.2%)."""
-    return cfg.D_OVER_Q * (v / cfg.V_REF_OPENVSP) ** -0.2
+    af = _get_airframe(airframe)
+    return af.d_over_q * (v / af.v_ref_openvsp) ** -0.2
 
 
 def load_factor(v, turn_radius=None):
@@ -21,18 +28,21 @@ def load_factor(v, turn_radius=None):
     return np.hypot(1, v**2 / (g * turn_radius)) if turn_radius else 1
 
 
-def drag(v, turn_radius=None, m=cfg.M, n_motors=cfg.N_MOTORS):
+def drag(v, turn_radius=None, m=None, n_motors=None, airframe=None):
     """Compute total airframe drag [N] (parasitic + bank-adjusted induced drag)."""
+    af = _get_airframe(airframe, m)
+    n_motors = cfg.N_MOTORS if n_motors is None else n_motors
     q = 0.5 * rho * v**2
     n_load = load_factor(v, turn_radius)
-    F_parasitic = q * (drag_area(v) + cfg.EXTRA_CDA_PER_MOTOR * (n_motors - 1))
-    F_induced = (n_load * m * g)**2 / (q * pi * cfg.SPAN**2 * cfg.E_OSWALD)
+    F_parasitic = q * (drag_area(v, af) + af.extra_cda_per_motor * (n_motors - 1))
+    F_induced = (n_load * af.m * g)**2 / (q * pi * af.span**2 * af.e_oswald)
     return F_parasitic + F_induced
 
 
-def required_thrust(v, climb_deg=0, turn_radius=None, m=cfg.M, n_motors=cfg.N_MOTORS):
+def required_thrust(v, climb_deg=0, turn_radius=None, m=None, n_motors=None, airframe=None):
     """Compute total aircraft thrust required for climb, turn, or level flight."""
-    return drag(v, turn_radius, m, n_motors) + m * g * np.sin(np.radians(climb_deg))
+    af = _get_airframe(airframe, m)
+    return drag(v, turn_radius, n_motors=n_motors, airframe=af) + af.m * g * np.sin(np.radians(climb_deg))
 
 
 def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
@@ -104,10 +114,10 @@ def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
             np.minimum(np.exp(tip_k / np.maximum(sin_phi, 1e-3)), 1.0)
         )
         k = sigma * ct / np.maximum(4.0 * tip_loss * sin_phi * sin_phi, 1e-9)
-        a_new = np.where(k >= 2.0 / 3.0, 2.0, k / (1.0 - k))
+        a_new = np.where(k >= 2.0 / 3.0, 2.0, k / (1.0 - np.minimum(k, 2.0 / 3.0)))
 
         k_sw = sigma * ctau / np.maximum(4.0 * tip_loss * sin_phi * cos_phi, 1e-9)
-        a_swirl_new = np.where(k_sw <= -1.0 / 3.0, -0.5, k_sw / (1.0 + k_sw))
+        a_swirl_new = np.where(k_sw <= -1.0 / 3.0, -0.5, k_sw / (1.0 + np.maximum(k_sw, -1.0 / 3.0)))
 
         a_next = 0.7 * a_act + 0.3 * np.clip(a_new, -0.5, 2.0)
         as_next = 0.7 * as_act + 0.3 * np.clip(a_swirl_new, -0.5, 0.5)
@@ -195,13 +205,13 @@ def pack_current_and_voltage(P_load, U_oc=None, R_batt=None):
     return I_b, U_term, P_heat
 
 
-def power_breakdown(motor, RPM, torque, n_motors=None, scale=1.0, U_oc=None):
+def power_breakdown(motor, RPM, torque, n_motors=None, scale=1.0, U_oc=None, r_batt=None):
     """Vectorized motor/battery currents, sagged voltage, throttle, and gross power."""
     n_motors = cfg.N_MOTORS if n_motors is None else n_motors
     U_oc = cfg.U_BATT_MIN if U_oc is None else U_oc
     I_motor, THR_nom, P_esc_in = motor_point(motor, RPM, torque, U_oc=U_oc)
     P_load = n_motors * (P_esc_in * scale) + cfg.P_AVIONICS / cfg.ETA_BEC
-    I_batt, U_term, P_heat = pack_current_and_voltage(P_load, U_oc=U_oc)
+    I_batt, U_term, P_heat = pack_current_and_voltage(P_load, U_oc=U_oc, R_batt=r_batt)
 
     U_motor = THR_nom * U_oc
     safe_u = np.where(U_term > 0.0, U_term, 1.0)
@@ -210,12 +220,13 @@ def power_breakdown(motor, RPM, torque, n_motors=None, scale=1.0, U_oc=None):
     return dict(current=I_motor, throttle=THR, u_term=U_term,
                 battery_current=I_batt, p_heat=P_heat, power=P_batt)
 
-def full_throttle(D, P, v, motor, U_batt=None, n_motors=None):
+def full_throttle(D, P, v, motor, U_batt=None, n_motors=None, r_batt=None):
     """At 100% throttle and airspeed v, return (max thrust [N], motor current [A])."""
     U_batt = cfg.U_BATT_MIN if U_batt is None else U_batt
     n_motors = cfg.N_MOTORS if n_motors is None else n_motors
+    r_batt = cfg.R_BATT_OHM if r_batt is None else r_batt
     KV, R, i_0 = motor[:3]
-    R_eff = R + (n_motors * cfg.R_BATT_OHM / cfg.ETA_ESC)
+    R_eff = R + (n_motors * r_batt / cfg.ETA_ESC)
 
     RPM, T, Q = prop_curve(D, P, v)
     tau_motor = ((U_batt - RPM / KV) / R_eff - i_0) * 30.0 / (pi * KV)
@@ -236,12 +247,11 @@ def full_throttle(D, P, v, motor, U_batt=None, n_motors=None):
     return float(T_interp), float(I)
 
 
-def _phase_point(D, P, phase, v, m, n_motors, v_wind, v_stall):
+def _phase_point(D, P, phase, v, af, n_motors, v_wind, v_stall):
     """Single airspeed operating point for a phase, or None if stall/ground/thrust limits fail."""
     turn_radius = phase.get("turn_radius")
     n_load = load_factor(v, turn_radius)
 
-    # Enforce stall margin (scaled by sqrt(n) in turns) and station-keeping in loiter wind
     if v < 1.15 * v_stall * np.sqrt(n_load):
         return None
     if phase["name"] == "loiter" and v < 1.25 * abs(v_wind):
@@ -255,7 +265,7 @@ def _phase_point(D, P, phase, v, m, n_motors, v_wind, v_stall):
     else:
         duration = phase["duration"]
 
-    thrust = required_thrust(v, phase.get("climb", 0), turn_radius, m, n_motors) / n_motors
+    thrust = required_thrust(v, phase.get("climb", 0), turn_radius, n_motors=n_motors, airframe=af) / n_motors
     RPM, torque = prop_operating_point(D, P, v, thrust)
     if RPM is None:
         return None
@@ -264,15 +274,15 @@ def _phase_point(D, P, phase, v, m, n_motors, v_wind, v_stall):
 
 
 def evaluate_prop(D, P, m=None, n_motors=None, v_wind=None,
-                  phases=None, reverse_wind=None, v_wind_home=None):
+                  phases=None, reverse_wind=None, v_wind_home=None, airframe=None):
     """Per-phase operating points (vectorized candidates) with native asymmetric wind."""
-    m = cfg.M if m is None else m
+    af = _get_airframe(airframe, m)
     n_motors = cfg.N_MOTORS if n_motors is None else n_motors
     v_wind = cfg.V_WIND if v_wind is None else v_wind
     phases = cfg.PHASES if phases is None else phases
     reverse_wind = cfg.WIND_REVERSES_ON_RETURN if reverse_wind is None else reverse_wind
 
-    v_stall = np.sqrt(m * g / (0.5 * rho * cfg.A_WING * cfg.C_L_MAX))
+    v_stall = np.sqrt(af.m * g / (0.5 * rho * af.a_wing * af.c_l_max))
     v_min = np.ceil(max(v_stall * 1.15, 1.0) / cfg.V_OPT_STEP) * cfg.V_OPT_STEP
     v_grid = np.arange(v_min, cfg.V_OPT_MAX + 1e-9, cfg.V_OPT_STEP)
 
@@ -284,14 +294,14 @@ def evaluate_prop(D, P, m=None, n_motors=None, v_wind=None,
             w = v_wind
 
         if phase.get("V") is not None:
-            pt = _phase_point(D, P, phase, phase["V"], m, n_motors, w, v_stall)
+            pt = _phase_point(D, P, phase, phase["V"], af, n_motors, w, v_stall)
             if pt is None:
                 return None
             points[phase["name"]] = pt
         else:
             cands = [
                 pt for V in v_grid
-                if (pt := _phase_point(D, P, phase, float(V), m, n_motors, w, v_stall)) is not None
+                if (pt := _phase_point(D, P, phase, float(V), af, n_motors, w, v_stall)) is not None
             ]
             if not cands:
                 return None
@@ -303,31 +313,21 @@ def evaluate_prop(D, P, m=None, n_motors=None, v_wind=None,
     return points
 
 
-def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
+def evaluate(D, P, motor_name, points, m=None, n_motors=None, airframe=None, r_batt=None):
     """Mission energy, feasibility, and per-phase breakdown for one prop + motor."""
+    af = _get_airframe(airframe, m)
+    n_motors = cfg.N_MOTORS if n_motors is None else n_motors
     motor = cfg.MOTORS[motor_name]
     motor_burst_lim = min(motor[3], cfg.I_MAX_ESC)
     motor_cont_lim = min(cfg.I_CONT_FRACTION * motor[3], cfg.I_MAX_ESC)
     I_batt_cont_lim = cfg.I_CELL_CONTINUOUS * cfg.CELLS_PARALLEL
     I_batt_pulse_lim = cfg.I_CELL_PULSE * cfg.CELLS_PARALLEL
-    P_avionics_batt = cfg.P_AVIONICS /cfg.ETA_BEC
+    P_avionics_batt = cfg.P_AVIONICS / cfg.ETA_BEC
     wind_oh = cfg.LOITER_WIND_OVERHEAD
-    E, failures, phases = 0, [], {}
+    E, failures, phases = 0.0, [], {}
 
-    # Check motor voltage rating against battery series cell count
     if motor[4] is not None and cfg.CELLS_SERIES > motor[4]:
         failures.append("max S cells")
-
-    
-    def eval_point(p, THR_lim, I_lim, I_batt_lim, loiter_factor=1, U_oc=cfg.U_BATT_MIN):
-        pb = power_breakdown(motor, p["rpm"], p["torque"], n_motors=n_motors,
-                             scale=loiter_factor, U_oc=U_oc)
-        e = pb["power"] * p["duration"] / 3600
-        ok = (np.isfinite(pb["battery_current"])
-              and pb["throttle"] <= THR_lim
-              and pb["current"] <= I_lim
-              and pb["battery_current"] <= I_batt_lim)
-        return ok, {**p, **pb, "energy": e}
 
     for name, p in points.items():
         is_launch = (name == cfg.LAUNCH_PHASE)
@@ -335,15 +335,14 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
         I_limit = motor_burst_lim if is_launch else motor_cont_lim
         I_batt_limit = I_batt_pulse_lim if is_launch else I_batt_cont_lim
 
-        sample = p["candidates"][0] if "candidates" in p else p
-        v_wind_abs = abs(sample.get("v_wind", cfg.V_WIND))
+        # Fixes KeyError: 0 (v_wind lives on p directly for both fixed and candidate phases)
+        v_wind_abs = abs(p.get("v_wind", cfg.V_WIND))
         loiter_factor = 1 + wind_oh * min(v_wind_abs / 15, 1.5) if name == "loiter" else 1
         U_oc = cfg.U_BATT_SPRINT if name == "sprint" else cfg.U_BATT_MIN
 
         if "candidates" in p:
             c = p["candidates"]
-            pb = power_breakdown(motor, c["rpm"], c["torque"],
-                                 n_motors=n_motors, scale=loiter_factor, U_oc=U_oc)
+            pb = power_breakdown(motor, c["rpm"], c["torque"], n_motors=n_motors, scale=loiter_factor, U_oc=U_oc, r_batt=r_batt)
             e = pb["power"] * c["duration"] / 3600.0
             ok = (
                 np.isfinite(pb["battery_current"])
@@ -359,8 +358,7 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
                 "energy": float(e[idx]),
             }
         else:
-            pb = power_breakdown(motor, p["rpm"], p["torque"],
-                                 n_motors=n_motors, scale=loiter_factor, U_oc=U_oc)
+            pb = power_breakdown(motor, p["rpm"], p["torque"], n_motors=n_motors, scale=loiter_factor, U_oc=U_oc, r_batt=r_batt)
             chosen = {
                 **p,
                 **{k: float(v) for k, v in pb.items()},
@@ -380,40 +378,35 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
         E += chosen["energy"]
         phases[name] = chosen
 
-    # Verify total mission energy fits within usable battery capacity
     if not np.isfinite(E) or E > cfg.E_PACK * cfg.USABLE_BATT:
         failures.append("usable battery energy")
-    
-    # Verify launch thrust margin at climb speed and rail-launch exit speed
-    v_stall = np.sqrt(m * g / (0.5 * rho * cfg.A_WING * cfg.C_L_MAX))
+
+    v_stall = np.sqrt(af.m * g / (0.5 * rho * af.a_wing * af.c_l_max))
     v_climb = points[cfg.LAUNCH_PHASE]["V"]
     v_exit = cfg.V_LAUNCH_EXIT or (1.1 * v_stall)
-    
     if v_exit < 1.15 * v_stall:
         failures.append("rail exit stall margin")
-    
+
     T_climb = points[cfg.LAUNCH_PHASE]["thrust"]
     T_target = cfg.T_LAUNCH_MARGIN * T_climb
 
     def check_thrust_point(v, label):
-        T_max, I_max = full_throttle(D, P, v, motor, n_motors=n_motors)
+        T_max, I_max = full_throttle(D, P, v, motor, n_motors=n_motors, r_batt=r_batt)
         if not np.isfinite(T_max):
             failures.append(f"{label} rpm cap")
             return T_max, I_max, np.inf
-
         if T_max >= T_target:
             RPM_req, q_req = prop_operating_point(D, P, v, T_target)
             if RPM_req is None:
                 failures.append(f"{label} thrust")
                 return T_max, I_max, np.inf
-            pb = power_breakdown(motor, RPM_req, q_req, n_motors=n_motors)
-            I_mot, I_bat = pb["current"], pb["battery_current"]
+            pb = power_breakdown(motor, RPM_req, q_req, n_motors=n_motors, r_batt=r_batt)
+            I_mot, I_bat = float(pb["current"]), float(pb["battery_current"])
         else:
             failures.append(f"{label} thrust")
             I_mot = I_max
             I_bat = (n_motors * I_max / cfg.ETA_ESC + P_avionics_batt / cfg.U_BATT_MIN
                      if np.isfinite(I_max) else np.inf)
-
         if np.isfinite(I_mot) and I_mot > motor_burst_lim:
             failures.append(f"{label} motor current")
         if I_bat > I_batt_pulse_lim:
@@ -423,15 +416,14 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
     T_max, I_launch, I_batt_launch = check_thrust_point(v_climb, "launch")
     check_thrust_point(v_exit, "rail exit")
 
-    # Verify One-Engine-Inoperative (OEI) safety if multi-motor
     oei_margin = None
     if n_motors > 1 and cfg.REQUIRE_ONE_MOTOR_OUT:
-        T_one, I_one = full_throttle(D, P, cfg.OEI_SPEED, motor, n_motors=1)
+        T_one, I_one = full_throttle(D, P, af.oei_speed, motor, n_motors=1, r_batt=r_batt)
         if not np.isfinite(T_one):
             oei_margin = np.nan
             failures.append("one motor out rpm cap")
         else:
-            oei_margin = T_one / (cfg.OEI_DRAG_FACTOR * drag(cfg.OEI_SPEED, None, m, n_motors))
+            oei_margin = T_one / (af.oei_drag_factor * drag(af.oei_speed, None, n_motors=n_motors, airframe=af))
             if oei_margin < 1:
                 failures.append("one motor out thrust")
         if np.isfinite(I_one) and I_one > motor_burst_lim:
@@ -443,16 +435,21 @@ def evaluate(D, P, motor_name, points, m=cfg.M, n_motors=cfg.N_MOTORS):
                 oei=oei_margin, phases=phases)
 
 
-def run_sizing(m=cfg.M, n_motors=cfg.N_MOTORS, v_wind=cfg.V_WIND, phases=cfg.PHASES):
+def run_sizing(m=None, n_motors=None, v_wind=None, phases=None, airframe=None):
     """Evaluate all prop + motor combinations and rank feasible designs by mission energy."""
+    af = _get_airframe(airframe, m)
+    n_motors = cfg.N_MOTORS if n_motors is None else n_motors
+    v_wind = cfg.V_WIND if v_wind is None else v_wind
+    phases = cfg.PHASES if phases is None else phases
+
     results, unreachable = [], []
     for D, P in itertools.product(cfg.DIAMETERS, cfg.PITCHES):
-        points = evaluate_prop(D, P, m, n_motors, v_wind, phases)
+        points = evaluate_prop(D, P, n_motors=n_motors, v_wind=v_wind, phases=phases, airframe=af)
         if points is None:
             unreachable.append(f"{D}x{P}")
             continue
         for motor_name in cfg.MOTORS:
-            results.append(evaluate(D, P, motor_name, points, m, n_motors))
+            results.append(evaluate(D, P, motor_name, points, n_motors=n_motors, airframe=af))
 
     results.sort(key=lambda r: (
         not r["ok"],
@@ -467,13 +464,13 @@ def run_sizing(m=cfg.M, n_motors=cfg.N_MOTORS, v_wind=cfg.V_WIND, phases=cfg.PHA
     return results, feasible, E_min, recommended, unreachable
 
 
-def resolve_target_config(m=None, n_motors=None, v_wind=None, phases=None, results_tuple=None):
+def resolve_target_config(m=None, n_motors=None, v_wind=None, phases=None, results_tuple=None, airframe=None):
     """Return cfg.SHOW_CONFIG (only for matching n_motors) or the top recommended config."""
     n_eff = cfg.N_MOTORS if n_motors is None else n_motors
     if cfg.SHOW_CONFIG is not None and n_eff == cfg.N_MOTORS:
         return cfg.SHOW_CONFIG
     if results_tuple is None:
-        results_tuple = run_sizing(m=m, n_motors=n_eff, v_wind=v_wind, phases=phases)
+        results_tuple = run_sizing(m=m, n_motors=n_eff, v_wind=v_wind, phases=phases, airframe=airframe)
     results, _, _, rec, _ = results_tuple
     pick = rec or (results[0] if results else None)
     if pick is None:
@@ -482,21 +479,24 @@ def resolve_target_config(m=None, n_motors=None, v_wind=None, phases=None, resul
     return (float(D_str), float(P_str), pick["motor"])
 
 
-def explain(D, P, motor_name, title, phases=cfg.PHASES):
+def explain(D, P, motor_name, title, phases=None, airframe=None):
     """Print phase-by-phase breakdown for one prop + motor configuration."""
+    af = _get_airframe(airframe)
+    phases = cfg.PHASES if phases is None else phases
+    
     if motor_name not in cfg.MOTORS:
         print(f"\nMotor '{motor_name}' is not in MOTORS.")
         return
-    points = evaluate_prop(D, P, phases=phases)
+    points = evaluate_prop(D, P, phases=phases, airframe=af)
     if points is None:
         print(f"\n{D:g}x{P:g} cannot reach required thrust/speed in all phases.")
         return
 
-    r = evaluate(D, P, motor_name, points)
+    r = evaluate(D, P, motor_name, points, airframe=af)
     names = [p["name"] for p in phases]
     ph = [r["phases"][n] for n in names]
     usable = cfg.E_PACK * cfg.USABLE_BATT
-    v_stall = np.sqrt(cfg.M * g / (0.5 * rho * cfg.A_WING * cfg.C_L_MAX))
+    v_stall = np.sqrt(af.m * g / (0.5 * rho * af.a_wing * af.c_l_max))
 
     print(f"\n{'=' * 74}\n{title}: {D:g}x{P:g} + {motor_name} ({cfg.N_MOTORS} motor(s))\n{'=' * 74}")
     print(f"{'Metric':<30}" + "".join(f"{n:>10}" for n in names))
@@ -520,21 +520,19 @@ def explain(D, P, motor_name, title, phases=cfg.PHASES):
     verdict = "FITS" if r["energy"] <= usable else "EXCEEDS BATTERY"
     print(f"\nTotal energy: {r['energy']:.0f} / {usable:.0f} Wh usable ({verdict})")
     if r["oei"] is not None:
-        print(f"One-motor-out margin at {cfg.OEI_SPEED:.0f} m/s: {r['oei']:.2f}x")
+        print(f"One-motor-out margin at {af.oei_speed:.0f} m/s: {r['oei']:.2f}x")
     print("Limits:", ", ".join(r["failures"]) if r["failures"] else "All OK")
 
 
 def main():
     usable = cfg.E_PACK * cfg.USABLE_BATT
-    print(f"{cfg.N_MOTORS} motor(s) | {cfg.CELLS_SERIES}S{cfg.CELLS_PARALLEL}P: "
-          f"{cfg.E_PACK:.0f} Wh ({usable:.0f} Wh usable), {cfg.U_BATT_MIN:.1f} V loaded | Wind: {cfg.V_WIND} m/s")
-
     wind_mode = "reversing" if cfg.WIND_REVERSES_ON_RETURN else "constant"
     print(f"{cfg.N_MOTORS} motor(s) | {cfg.CELLS_SERIES}S{cfg.CELLS_PARALLEL}P: "
           f"{cfg.E_PACK:.0f} Wh ({usable:.0f} Wh usable), {cfg.U_BATT_MIN:.1f} V loaded | "
           f"Wind: {cfg.V_WIND} m/s ({wind_mode})")
     
-    results, _, min_energy, recommended, unreachable = run_sizing()
+    sizing_out = run_sizing()
+    results, _, min_energy, recommended, unreachable = sizing_out
     oei_col = cfg.N_MOTORS > 1 and cfg.REQUIRE_ONE_MOTOR_OUT
     phase_names = [p["name"] for p in cfg.PHASES]
 
@@ -560,7 +558,7 @@ def main():
     if unreachable:
         print("Unreachable thrust/speed:", ", ".join(unreachable))
 
-    target = resolve_target_config()
+    target = resolve_target_config(results_tuple=sizing_out)
     if target:
         explain(*target, "CHOSEN CONFIGURATION" if cfg.SHOW_CONFIG else "RECOMMENDED CONFIGURATION")
 
