@@ -1,80 +1,30 @@
 #%%
 import numpy as np
 
-"""
-# ==============================================================================
-# V1: AIRFRAME & PROPULSION ARCHITECTURE
-# ==============================================================================
-M = 4
+# In parameters_v7.py
+from dataclasses import dataclass
 
-SPAN = 2.8
-A_WING = 0.56
-MAC = 0.2
-V_REF_OPENVSP = 53
+@dataclass(frozen=True)
+class Airframe:
+    m: float
+    span: float
+    a_wing: float
+    mac: float
+    v_ref_openvsp: float
+    e_oswald: float
+    c_l_max: float
+    d_over_q: float
+    extra_cda_per_motor: float = 0.0004
+    oei_speed: float = 23.0
+    oei_drag_factor: float = 1.15
 
-THICKNESS_RATIO = 0.118
-E_OSWALD = 0.78
-# C_L_MAX = 0.9
-C_L_MAX_MARGIN = 0.85
-C_L_MAX = 1.2 * C_L_MAX_MARGIN
-
-S_WET_FUSELAGE_OPENVSP = 0.28
-S_WET_WING_OPENVSP = 1.07
-S_WET_TAILBOOM_OPENVSP = 0.06
-S_WET_TAIL_HORIZONTAL_OPENVSP = 0.18
-S_WET_TAIL_VERTICAL_OPENVSP = 0.12
-
-S_WET = S_WET_FUSELAGE_OPENVSP + S_WET_WING_OPENVSP + 2 * S_WET_TAILBOOM_OPENVSP + S_WET_TAIL_HORIZONTAL_OPENVSP + S_WET_TAIL_VERTICAL_OPENVSP
-
-C_D_OPENVSP = 0.01942
-
-D_OVER_Q_EXTRA = 0.0005
-D_OVER_Q = A_WING * C_D_OPENVSP + D_OVER_Q_EXTRA
-
-N_MOTORS = 1
-EXTRA_CDA_PER_MOTOR = 0.0004  # Extra nacelle drag area per additional motor [m^2]
-REQUIRE_ONE_MOTOR_OUT = True
-
-# one-engine-inoperative flight
-OEI_SPEED = 23              
-OEI_DRAG_FACTOR = 1.15
-"""
-# ==============================================================================
-# V2: AIRFRAME & PROPULSION ARCHITECTURE
-# ==============================================================================
-M = 4
-
-SPAN = 2
-A_WING = 0.44
-MAC = 0.22
-V_REF_OPENVSP = 53
-
-THICKNESS_RATIO = 0.118
-E_OSWALD = 0.78
-C_L_MAX_MARGIN = 0.85
-C_L_MAX = 1.2 * C_L_MAX_MARGIN
-
-S_WET_FUSELAGE_OPENVSP = 0.28
-S_WET_WING_OPENVSP = 0.83
-S_WET_TAILBOOM_OPENVSP = 0.06
-S_WET_TAIL_HORIZONTAL_OPENVSP = 0.15
-S_WET_TAIL_VERTICAL_OPENVSP = 0.12
-
-S_WET = S_WET_FUSELAGE_OPENVSP + S_WET_WING_OPENVSP + 2 * S_WET_TAILBOOM_OPENVSP + S_WET_TAIL_HORIZONTAL_OPENVSP + S_WET_TAIL_VERTICAL_OPENVSP
-
-C_D_OPENVSP = 0.02028
-
-D_OVER_Q_EXTRA = 0.0005
-D_OVER_Q = A_WING * C_D_OPENVSP + D_OVER_Q_EXTRA
-
-N_MOTORS = 1
-EXTRA_CDA_PER_MOTOR = 0.0004
-REQUIRE_ONE_MOTOR_OUT = True
-
-# one-engine-inoperative flight
-OEI_SPEED = 23              
-OEI_DRAG_FACTOR = 1.15
-# """
+AIRFRAMES = {
+    "v1": Airframe(m=4.0, span=2.8, a_wing=0.56, mac=0.20, v_ref_openvsp=53.0,
+                   e_oswald=0.78, c_l_max=1.2 * 0.85, d_over_q=0.56 * 0.01942 + 0.0005),
+    "v2": Airframe(m=4.0, span=2.0, a_wing=0.44, mac=0.22, v_ref_openvsp=53.0,
+                   e_oswald=0.78, c_l_max=1.2 * 0.85, d_over_q=0.44 * 0.02028 + 0.0005),
+}
+ACTIVE_AIRFRAME = AIRFRAMES["v2"]
 
 # ==============================================================================
 # BATTERY & ELECTRONICS LIMITS
@@ -89,14 +39,18 @@ U_CELL_SPRINT = 3.5
 I_CELL_MARGIN = 0.5
 I_CELL_CONTINUOUS = 54.0 * I_CELL_MARGIN
 I_CELL_PULSE = 86.4 * I_CELL_MARGIN
+
 R_BATT_WIRING_OHM = 0.02
-R_BATT_CELL_OHM = 0.03 # DCIR + welds + leads [ohm]
-R_BATT_OHM = R_BATT_CELL_OHM + R_BATT_WIRING_OHM
+# Scale pack resistance automatically if S/P changes (assuming 0.01 ohm/cell -> 0.03 ohm for 6S2P)
+R_SINGLE_CELL_OHM = 0.010
+R_BATT_OHM = R_SINGLE_CELL_OHM * CELLS_SERIES / CELLS_PARALLEL + R_BATT_WIRING_OHM
+
 USABLE_BATT = 0.7
 
 U_BATT_MIN = CELLS_SERIES * U_CELL_MIN
 U_BATT_SPRINT = CELLS_SERIES * U_CELL_SPRINT
 E_PACK = CELLS_SERIES * CELLS_PARALLEL * CELL_ENERGY
+
 
 P_AVIONICS = 22
 I_MAX_ESC = 100

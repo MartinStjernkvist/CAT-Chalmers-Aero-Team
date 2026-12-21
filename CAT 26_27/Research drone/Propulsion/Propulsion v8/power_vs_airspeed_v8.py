@@ -16,15 +16,16 @@ speeds = np.arange(14, int(cfg.V_OPT_MAX) + 1, 1)
 
 P_aero, P_elec = [], []
 
-for v in speeds:
-    T_total = ps.drag(v)
-    P_aero.append(T_total * v)
-    RPM, torque = ps.prop_operating_point(D, P, v, T_total / cfg.N_MOTORS)
-    if RPM is None:
-        P_elec.append(np.nan)
-    else:
-        pw = ps.power_breakdown(motor, RPM, torque)["power"]
-        P_elec.append(pw if np.isfinite(pw) else np.nan)
+P_aero = ps.drag(speeds) * speeds
+v_stall_margin = 1.15 * np.sqrt(cfg.M * ps.g / (0.5 * ps.rho * cfg.A_WING * cfg.C_L_MAX))
+
+if np.any(np.isfinite(P_elec)):
+    print("Best level endurance (min power):", speeds[np.nanargmin(P_elec)], "m/s")
+    print("Best range (min energy/km):", speeds[np.nanargmin(P_elec / speeds)], "m/s")
+else:
+    print("No reachable electrical operating points in speed sweep.")
+
+plt.axvline(v_stall_margin, color="gray", linestyle="--", label=f"1.15·V_stall ({v_stall_margin:.1f} m/s)")
 
 P_elec = np.array(P_elec)
 

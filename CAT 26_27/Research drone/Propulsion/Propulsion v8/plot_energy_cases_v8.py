@@ -55,9 +55,9 @@ def short_tags(failures):
 
 
 def mission_energy(config, spec, m, n_motors):
-    """Return (energy_Wh, failures_list). Always returns finite Wh unless unreachable/voltage collapse."""
-    v_wind_out = spec.get("wind_out", spec.get("wind", 0))
-    v_wind_home = spec.get("wind_home", spec.get("wind", 0))
+    """Return (energy_Wh, failures_list). Always returns finite Wh unless unreachable/collapse."""
+    v_wind_out = spec.get("wind_out", spec.get("wind", 0.0))
+    v_wind_home = spec.get("wind_home", spec.get("wind", 0.0))
 
     phases = copy.deepcopy(cfg.PHASES)
     if "loiter_min" in spec:
@@ -65,22 +65,13 @@ def mission_energy(config, spec, m, n_motors):
             if p["name"] == "loiter":
                 p["duration"] = spec["loiter_min"] * 60
 
-    m_case = m + spec.get("delta_m", 0)
+    m_case = m + spec.get("delta_m", 0.0)
     D, P, motor = config
-    
-    if v_wind_out == v_wind_home:
-            points = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors,
-                                      v_wind=v_wind_out, phases=phases, reverse_wind=False)
-    else:
-        pts_out = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors,
-                                    v_wind=v_wind_out, phases=phases, reverse_wind=False)
-        pts_home = ps.evaluate_prop(D, P, m=m_case, n_motors=n_motors,
-                                    v_wind=v_wind_home, phases=phases, reverse_wind=False)
-        points = {
-            p["name"]: (pts_home[p["name"]] if p.get("leg") == "home" else pts_out[p["name"]])
-            for p in phases
-        }
-
+    points = ps.evaluate_prop(
+        D, P, m=m_case, n_motors=n_motors,
+        v_wind=v_wind_out, v_wind_home=v_wind_home,
+        phases=phases, reverse_wind=False,
+    )
     if points is None:
         return np.nan, ["unreachable speed/thrust"]
     res = ps.evaluate(D, P, motor, points, m=m_case, n_motors=n_motors)
