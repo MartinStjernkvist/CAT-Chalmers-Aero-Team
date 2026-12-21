@@ -13,7 +13,7 @@ FONT_SIZE = 12
 CONFIGS = {
     1: cfg.SHOW_CONFIG,
     # 2: None,
-    1: (17, 18, "X4130 380")
+    1: (16, 18, "X4130 380")
 }
 
 CASES = {

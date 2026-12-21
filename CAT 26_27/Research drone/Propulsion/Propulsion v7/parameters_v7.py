@@ -1,20 +1,22 @@
 #%%
 import numpy as np
 
+"""
 # ==============================================================================
-# AIRFRAME & PROPULSION ARCHITECTURE
+# V1: AIRFRAME & PROPULSION ARCHITECTURE
 # ==============================================================================
 M = 4
 
 SPAN = 2.8
 A_WING = 0.56
 MAC = 0.2
+V_REF_OPENVSP = 53
+
 THICKNESS_RATIO = 0.118
 E_OSWALD = 0.78
-C_L_MAX = 0.9
-
-V_REF_OPENVSP = 53
-S_REF_OPENVSP = 0.56 
+# C_L_MAX = 0.9
+C_L_MAX_MARGIN = 0.85
+C_L_MAX = 1.2 * C_L_MAX_MARGIN
 
 S_WET_FUSELAGE_OPENVSP = 0.28
 S_WET_WING_OPENVSP = 1.07
@@ -27,7 +29,7 @@ S_WET = S_WET_FUSELAGE_OPENVSP + S_WET_WING_OPENVSP + 2 * S_WET_TAILBOOM_OPENVSP
 C_D_OPENVSP = 0.01942
 
 D_OVER_Q_EXTRA = 0.0005
-D_OVER_Q = S_REF_OPENVSP * C_D_OPENVSP + D_OVER_Q_EXTRA
+D_OVER_Q = A_WING * C_D_OPENVSP + D_OVER_Q_EXTRA
 
 N_MOTORS = 1
 EXTRA_CDA_PER_MOTOR = 0.0004  # Extra nacelle drag area per additional motor [m^2]
@@ -36,6 +38,43 @@ REQUIRE_ONE_MOTOR_OUT = True
 # one-engine-inoperative flight
 OEI_SPEED = 23              
 OEI_DRAG_FACTOR = 1.15
+"""
+# ==============================================================================
+# V2: AIRFRAME & PROPULSION ARCHITECTURE
+# ==============================================================================
+M = 4
+
+SPAN = 1.9
+A_WING = 0.42
+MAC = 0.22
+V_REF_OPENVSP = 53
+
+THICKNESS_RATIO = 0.118
+E_OSWALD = 0.78
+C_L_MAX_MARGIN = 0.85
+C_L_MAX = 1.2 * C_L_MAX_MARGIN
+
+S_WET_FUSELAGE_OPENVSP = 0.28
+S_WET_WING_OPENVSP = 0.79
+S_WET_TAILBOOM_OPENVSP = 0.06
+S_WET_TAIL_HORIZONTAL_OPENVSP = 0.15
+S_WET_TAIL_VERTICAL_OPENVSP = 0.12
+
+S_WET = S_WET_FUSELAGE_OPENVSP + S_WET_WING_OPENVSP + 2 * S_WET_TAILBOOM_OPENVSP + S_WET_TAIL_HORIZONTAL_OPENVSP + S_WET_TAIL_VERTICAL_OPENVSP
+
+C_D_OPENVSP = 0.02064
+
+D_OVER_Q_EXTRA = 0.0005
+D_OVER_Q = A_WING * C_D_OPENVSP + D_OVER_Q_EXTRA
+
+N_MOTORS = 1
+EXTRA_CDA_PER_MOTOR = 0.0004  # Extra nacelle drag area per additional motor [m^2]
+REQUIRE_ONE_MOTOR_OUT = True
+
+# one-engine-inoperative flight
+OEI_SPEED = 23              
+OEI_DRAG_FACTOR = 1.15
+# """
 
 # ==============================================================================
 # BATTERY & ELECTRONICS LIMITS
@@ -70,8 +109,8 @@ DIAMETERS = [14, 15, 16, 17, 18, 19, 20]
 PITCHES = [13, 14, 15, 16, 17, 18]
 
 # Positive = tailwind on outbound leg, headwind on return leg [m/s]
-# V_WIND = -15.0
-V_WIND = 0
+V_WIND = -15.0
+# V_WIND = 0
 
 V_LAUNCH_EXIT = 14
 
