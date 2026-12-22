@@ -64,7 +64,7 @@ def run_case(config, wind_spec, dcir_mult=1.0, v_air_cap=None):
     if v_air_cap is not None:
         for p in phases:
             if p["name"] == "sprint":
-            # if p["name"] == "sprint" and v_wind_out < -10.0:
+                p["max_v_air"] = v_air_cap
                 p["min_ground"] = max(1.0, min(p["min_ground"], v_air_cap + v_wind_out))
 
     r_batt = (

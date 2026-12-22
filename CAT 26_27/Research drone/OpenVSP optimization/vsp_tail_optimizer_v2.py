@@ -48,8 +48,8 @@ VTAIL_HEIGHTS = [0.13, 0.15, 0.17, 0.19]
 VTAIL_CHORDS = [0.080, 0.090, 0.105]
 
 # Acceptance constraints
-SM_MIN, SM_MAX, SM_AFT_MIN = 0.11, 0.18, 0.08
-CL_TOL, CM_TOL, CNB_MIN = 0.03, 0.015, 0.075
+SM_MIN, SM_MAX, SM_AFT_MIN = 0.13, 0.18, 0.08
+CL_TOL, CM_TOL, CNB_MIN = 0.03, 0.015, 0.1
 
 
 # ==============================================================================
@@ -226,8 +226,9 @@ def _rank(rows, check_yaw=False):
         if r.get("boom_spacing") == BOOM_SPACING
         and np.isfinite(r["SM"]) and SM_MIN <= r["SM"] <= SM_MAX
         and np.isfinite(r.get("SM_aft", np.nan)) and r["SM_aft"] >= SM_AFT_MIN
+        and np.isfinite(r["CL"]) and abs(r["CL"] - r["cl_target"]) <= CL_TOL
+        and np.isfinite(r["CMy"]) and abs(r["CMy"]) <= CM_TOL
         and (not check_yaw or (np.isfinite(r["CN_beta"]) and r["CN_beta"] >= CNB_MIN))
-        and (check_yaw or (abs(r["CL"] - r["cl_target"]) <= CL_TOL and abs(r["CMy"]) <= CM_TOL))
     ]
     valid.sort(key=lambda r: r["CD_total"])
     return valid

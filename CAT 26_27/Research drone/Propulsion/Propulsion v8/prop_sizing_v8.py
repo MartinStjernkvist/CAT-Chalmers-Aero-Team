@@ -18,9 +18,9 @@ def _get_airframe(airframe=None, m=None):
 
 
 def drag_area(v, airframe=None):
-    """Scale OpenVSP reference D/q [m^2] with Re^-0.2 (matches Schlichting within 0.2%)."""
+    """Scale clean OpenVSP D/q [m^2] with Re^-0.2; keep excrescence drag Re-independent."""
     af = _get_airframe(airframe)
-    return af.d_over_q * (v / af.v_ref_openvsp) ** -0.2
+    return af.d_over_q * (v / af.v_ref_openvsp) ** -0.2 + af.d_over_q_extra
 
 
 def load_factor(v, turn_radius=None):
@@ -28,12 +28,12 @@ def load_factor(v, turn_radius=None):
     return np.hypot(1, v**2 / (g * turn_radius)) if turn_radius else 1
 
 
-def drag(v, turn_radius=None, m=None, n_motors=None, airframe=None):
-    """Compute total airframe drag [N] (parasitic + bank-adjusted induced drag)."""
+def drag(v, turn_radius=None, m=None, n_motors=None, airframe=None, climb_deg=0.0):
+    """Compute total airframe drag [N] (parasitic + bank/climb-adjusted induced drag)."""
     af = _get_airframe(airframe, m)
     n_motors = cfg.N_MOTORS if n_motors is None else n_motors
     q = 0.5 * rho * v**2
-    n_load = load_factor(v, turn_radius)
+    n_load = load_factor(v, turn_radius) * np.cos(np.radians(climb_deg))
     F_parasitic = q * (drag_area(v, af) + af.extra_cda_per_motor * (n_motors - 1))
     F_induced = (n_load * af.m * g)**2 / (q * pi * af.span**2 * af.e_oswald)
     return F_parasitic + F_induced
@@ -42,8 +42,10 @@ def drag(v, turn_radius=None, m=None, n_motors=None, airframe=None):
 def required_thrust(v, climb_deg=0, turn_radius=None, m=None, n_motors=None, airframe=None):
     """Compute total aircraft thrust required for climb, turn, or level flight."""
     af = _get_airframe(airframe, m)
-    return drag(v, turn_radius, n_motors=n_motors, airframe=af) + af.m * g * np.sin(np.radians(climb_deg))
-
+    return (
+        drag(v, turn_radius, n_motors=n_motors, airframe=af, climb_deg=climb_deg)
+        + af.m * g * np.sin(np.radians(climb_deg))
+    )
 
 def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
     """Solve Blade Element Momentum equations for thrust and torque."""
@@ -150,7 +152,7 @@ def propeller(D, P, RPM, v, n_blades=2, n_sections=30):
 _CURVES = {}
 
 
-def prop_curve(D, P, v, rpm_step=200.0, max_tip_speed=300.0):
+def prop_curve(D, P, v, rpm_step=200.0, max_tip_speed=240.0):
     """Cached (RPM, T, Q) arrays capped at a realistic subsonic tip speed."""
     v_key = round(float(v), 6)
     key = (
@@ -249,6 +251,9 @@ def full_throttle(D, P, v, motor, U_batt=None, n_motors=None, r_batt=None):
 
 def _phase_point(D, P, phase, v, af, n_motors, v_wind, v_stall):
     """Single airspeed operating point for a phase, or None if stall/ground/thrust limits fail."""
+    if phase.get("max_v_air") is not None and v > phase["max_v_air"] + 1e-9:
+        return None
+
     turn_radius = phase.get("turn_radius")
     n_load = load_factor(v, turn_radius)
 
@@ -259,7 +264,7 @@ def _phase_point(D, P, phase, v, af, n_motors, v_wind, v_stall):
 
     if "distance" in phase:
         v_ground = v + v_wind if phase["leg"] == "out" else v - v_wind
-        if v_ground < phase.get("min_ground", 0.5):
+        if v_ground < phase.get("min_ground", 0.5) - 1e-9:
             return None
         duration = phase["distance"] / v_ground
     else:

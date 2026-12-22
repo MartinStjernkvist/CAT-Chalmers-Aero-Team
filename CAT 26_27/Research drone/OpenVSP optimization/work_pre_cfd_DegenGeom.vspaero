@@ -4,28 +4,18 @@ Bref = 2.000000
 X_cg = 0.077000 
 Y_cg = 0.000000 
 Z_cg = 0.000000 
-Mach = 0.041140 
-AoA = 7.362557 
+Mach = 0.060000, 0.150000 
+AoA = -5.000000, -2.777778, -0.555556, 1.666667, 3.888889, 6.111111, 8.333333, 10.555556, 12.777778, 15.000000 
 Beta = 0.000000 
-Vinf = 14.000000 
-Rho = 1.225000 
-ReCref = 208453.038674 
+Vinf = 100.000000 
+Rho = 0.002377 
+ReCref = 280000.000000, 700000.000000 
 ClMax = 1.250000 
 MaxTurningAngle = -1.000000 
 Symmetry = NO 
 FarDist = -1.000000 
 NumWakeNodes = 64 
-WakeIters = 5 
-NumberOfRotors = 1 
-PropElement_1
-1
-0.430000 0.000000 0.000000 
-1.000000 0.000000 0.000000 
-0.190500 
-0.022500 
--6500.000000 
-0.125436 
-0.068623 
+WakeIters = 6 
 NumberOfControlGroups = 3 
 Aileron
 MainWing_Surf0_Aileron,MainWing_Surf1_Aileron

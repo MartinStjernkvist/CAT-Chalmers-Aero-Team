@@ -124,7 +124,7 @@ def _set_rotor_disk_parms(rpm, ct, cp, debug=False):
         "diameter": PROP_DIAM, "rotordiameter": PROP_DIAM,
         "autohubdiaflag": 0.0, "isused": 1.0,
     }
-    hits = []
+    matched, hits = set(), []
     for cid in vsp.FindContainers():
         cname = vsp.GetContainerName(cid)
         for pid in vsp.FindContainerParmIDs(cid):
@@ -134,11 +134,35 @@ def _set_rotor_disk_parms(rpm, ct, cp, debug=False):
                 key = pname.lower()
                 if key in targets:
                     vsp.SetParmVal(pid, float(targets[key]))
+                    matched.add(key)
                 hits.append((cname, gname, pname, round(vsp.GetParmVal(pid), 5)))
     vsp.Update()
     if debug:
         print("  RotorDisk parms:", hits)
-    return len(hits) > 0
+
+    missing = [
+        label for label, aliases in (
+            ("RPM", {"rpm", "rotorrpm"}),
+            ("CT",  {"ct", "rotorct"}),
+            ("CP",  {"cp", "rotorcp"}),
+        )
+        if not (matched & aliases)
+    ]
+    if missing:
+        raise RuntimeError(f"Failed to set RotorDisk parms {missing}; found: {hits}")
+    return True
+
+
+def _configure_elevator_group():
+    vsp.AutoGroupVSPAEROControlSurfaces()
+    for i in range(vsp.GetNumControlSurfaceGroups()):
+        cs_names = list(vsp.GetActiveCSNameVec(i))
+        joined = (vsp.GetVSPAEROControlGroupName(i) + " " + " ".join(cs_names)).lower()
+        if "elev" in joined:
+            vsp.SetVSPAEROControlGroupName("Elevator", i)
+            vsp.Update()
+            return i
+    raise RuntimeError("Could not locate Elevator control surface group in VSPAERO.")
 
 
 def _run_vspaero(s_ref, b_ref, c_ref, v_inf, a0, a1, n_alpha, stability=False, wake_iter=WAKE_ITER, rotor_cfg=None):
@@ -147,8 +171,7 @@ def _run_vspaero(s_ref, b_ref, c_ref, v_inf, a0, a1, n_alpha, stability=False, w
     vsp.ExecAnalysis("VSPAEROComputeGeometry")
 
     vsp.SetAnalysisInputDefaults("VSPAEROSweep")
-    if stability:
-        vsp.AutoGroupVSPAEROControlSurfaces()
+    elev_idx = _configure_elevator_group() if stability else None
 
     use_disk = 1 if rotor_cfg is not None else 0
     settings_cid = vsp.FindContainer("VSPAEROSettings", 0)
@@ -176,6 +199,7 @@ def _run_vspaero(s_ref, b_ref, c_ref, v_inf, a0, a1, n_alpha, stability=False, w
         ],
     )
     vsp.ExecAnalysis("VSPAEROSweep")
+    return elev_idx
 
 
 def _extract_polar_point():
@@ -208,6 +232,7 @@ def main():
     cd0_37 = _get_scalar(vsp.ExecAnalysis("ParasiteDrag"), ("Total_CD_Total", "Total_CD"))
 
     _run_vspaero(s_ref, b_ref, c_ref, V_SPRINT, 0.0, 0.0, 1, stability=True, wake_iter=3)
+    elev_idx = _run_vspaero(s_ref, b_ref, c_ref, V_SPRINT, 0.0, 0.0, 1, stability=True, wake_iter=3)
     stab_id = vsp.FindResultsID("VSPAERO_Stab", 0)
     sm = _get_scalar(stab_id, ("SM", "SMN"))
     x_np = _get_scalar(stab_id, ("X_np",))
@@ -215,13 +240,12 @@ def main():
     cl_b = _get_scalar(stab_id, ("CMl_Beta",))
     cl_a = _get_scalar(stab_id, ("CL_Alpha",))
     cm_a = _get_scalar(stab_id, ("CMm_Alpha", "CMy_Alpha"))
-    cm_de = _get_scalar(stab_id, ("CMm_Elevator", "CMm_ConGrp_2", "CMy_Elevator"))
+    cm_de = _get_scalar(
+        stab_id,
+        ("CMm_Elevator", f"CMm_ConGrp_{elev_idx + 1}", f"CMm_ConGrp_{elev_idx}", "CMy_Elevator"),
+    )
     if not np.isfinite(cm_de):
-        # Fallback: scan for any Elevator pitch derivative key
-        for k in (vsp.GetAllDataNames(stab_id) if stab_id else ()):
-            if "CMm_" in k and "Elev" in k:
-                cm_de = _get_scalar(stab_id, (k,))
-                break
+        raise RuntimeError(f"Missing elevator pitch derivative for control group index {elev_idx}.")
 
     print(f"=== 1. Baseline Stability ({V_SPRINT:.0f} m/s) ===")
     print(
@@ -305,8 +329,9 @@ def main():
         V_sprint=V_SPRINT, V_ref_mission=V_REF_MISSION,
         CD0_at_37ms=cd0_37,
         CD0_equiv_53ms=cd0_53,
-        D_over_q_37ms=float((cd0_37 + cdi_sprint) * s_ref),
-        D_over_q_37ms_with_extra=float((cd0_37 + cdi_sprint) * s_ref + D_OVER_Q_EXTRA),
+        D_over_q_parasitic_37ms=float(cd0_37 * s_ref),
+        D_over_q_total_37ms=float((cd0_37 + cdi_sprint) * s_ref),
+        D_over_q_total_37ms_with_extra=float((cd0_37 + cdi_sprint) * s_ref + D_OVER_Q_EXTRA),
         e_oswald_fit=e_oswald_fit,
         e_oswald_loiter_eff=e_loiter_eff,
         CL_alpha=cl_a, CM_alpha=cm_a, CMm_de=cm_de,

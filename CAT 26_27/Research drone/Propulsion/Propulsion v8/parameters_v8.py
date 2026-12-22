@@ -4,6 +4,10 @@ import numpy as np
 # In parameters_v7.py
 from dataclasses import dataclass
 
+D_OVER_Q_EXTRA = 0.0005
+N_MOTORS = 1
+REQUIRE_ONE_MOTOR_OUT = True
+
 @dataclass(frozen=True)
 class Airframe:
     m: float
@@ -14,13 +18,10 @@ class Airframe:
     e_oswald: float
     c_l_max: float
     d_over_q: float
+    d_over_q_extra: float = D_OVER_Q_EXTRA
     extra_cda_per_motor: float = 0.0004
     oei_speed: float = 23.0
     oei_drag_factor: float = 1.15
-    
-D_OVER_Q_EXTRA = 0.0005
-N_MOTORS = 1
-REQUIRE_ONE_MOTOR_OUT = True
 
 AIRFRAMES = {
     "v1": Airframe(m=4.0, 
@@ -30,15 +31,17 @@ AIRFRAMES = {
                    v_ref_openvsp=53.0,
                    e_oswald=0.78, 
                    c_l_max=1.2 * 0.85, 
-                   d_over_q=0.56 * 0.01942 + D_OVER_Q_EXTRA),
+                   d_over_q=0.56 * 0.01942,
+                   d_over_q_extra=D_OVER_Q_EXTRA),
     "v2": Airframe(m=4.0, 
                    span=2.0, 
                    a_wing=0.44, 
                    mac=0.22, 
                    v_ref_openvsp=53.0,
-                   e_oswald=0.964, 
+                   e_oswald=0.8, 
                    c_l_max=1.2 * 0.85, 
-                   d_over_q=0.44 * 0.01961 + D_OVER_Q_EXTRA),
+                   d_over_q=0.44 * 0.01851,
+                   d_over_q_extra=D_OVER_Q_EXTRA),
 }
 ACTIVE_AIRFRAME = AIRFRAMES["v2"]
 

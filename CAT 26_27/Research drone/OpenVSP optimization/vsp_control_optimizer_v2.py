@@ -44,12 +44,13 @@ AIL_CHORD_FRACS = [0.18, 0.22]
 ELEV_CHORD_FRACS = [0.25, 0.30, 0.35]
 RUD_CHORD_FRACS = [0.35, 0.40, 0.45]
 
-# Control-authority targets
+# Control-authority & stability targets
 DEFLECT_MAX_DEG = 20.0
 PB_2V_MIN = 0.075
 ELEV_LAUNCH_MAX_DEG = 15.0
 CROSSWIND_BETA_DEG = 10.0
 RUD_BETA_MAX_DEG = 19.0
+SM_AFT_MIN = 0.08
 
 # Symmetric/antisymmetric VSPAERO gains (one-piece Elevator has 1 surface)
 GAIN_MODES = {"Aileron": (1.0, 1.0), "Elevator": (1.0,), "Rudder": (1.0, 1.0)}
@@ -167,6 +168,9 @@ def configure_control_groups(ss_ids, debug=False):
     vsp.Update()
     if debug:
         print("Control groups:", group_map)
+    missing_roles = set(ss_ids) - set(group_map)
+    if missing_roles:
+        raise RuntimeError(f"Failed to map VSPAERO control groups for: {missing_roles}")
     return group_map
 
 
@@ -312,7 +316,8 @@ def main():
 
     valid = [
         r for r in rows
-        if np.isfinite(r["pb_2V"]) and r["pb_2V"] >= PB_2V_MIN
+        if np.isfinite(r["SM_aft"]) and r["SM_aft"] >= SM_AFT_MIN
+        and np.isfinite(r["pb_2V"]) and r["pb_2V"] >= PB_2V_MIN
         and np.isfinite(r["elev_launch_fwd_deg"]) and r["elev_launch_fwd_deg"] <= ELEV_LAUNCH_MAX_DEG
         and np.isfinite(r["rud_beta_deg"]) and r["rud_beta_deg"] <= RUD_BETA_MAX_DEG
     ]

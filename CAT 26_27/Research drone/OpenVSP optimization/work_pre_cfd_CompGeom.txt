@@ -7,25 +7,25 @@ Theo_Area   Wet_Area   Theo_Vol    Wet_Vol  Name
     0.290      0.282      0.009      0.009  FuselageGeom   
     0.451      0.418      0.004      0.003  MainWing       
     0.451      0.415      0.004      0.003  MainWing       
-    0.074      0.070      0.000      0.000  HTail          
+    0.083      0.079      0.000      0.000  HTail          
     0.064      0.060      0.000      0.000  FuselageGeom   
-    0.028      0.026      0.000      0.000  VTail          
-    0.028      0.026      0.000      0.000  VTail          
+    0.032      0.030      0.000      0.000  VTail          
+    0.032      0.030      0.000      0.000  VTail          
     0.064      0.060      0.000      0.000  FuselageGeom   
 -------------------------------------------------
-    1.449      1.358      0.017      0.017  Totals         
+    1.465      1.375      0.017      0.017  Totals         
 
 Tag_Theo_Area   Tag_Wet_Area    Tag_Name
         0.290          0.282    FuselageGeom_S_Surf0
         0.435          0.403    MainWing_S_Surf0
         0.435          0.400    MainWing_S_Surf1
-        0.054          0.050    HTail_S_Surf0  
+        0.061          0.057    HTail_S_Surf0  
         0.064          0.060    FuselageGeom_S_Surf0
         0.020          0.018    VTail_S_Surf0  
         0.020          0.018    VTail_S_Surf1  
         0.064          0.060    FuselageGeom_S_Surf0
         0.016          0.016    MainWing_S_Surf0,Aileron
         0.015          0.015    MainWing_S_Surf1,Aileron
-        0.019          0.019    HTail_S_Surf0,Elevator
-        0.008          0.008    VTail_S_Surf0,Rudder
-        0.008          0.008    VTail_S_Surf1,Rudder
+        0.022          0.022    HTail_S_Surf0,Elevator
+        0.012          0.012    VTail_S_Surf0,Rudder
+        0.012          0.012    VTail_S_Surf1,Rudder

@@ -65,7 +65,7 @@ def build_phases(v_wind_out, loiter_min=None, v_air_cap=SPRINT_V_AIR_CAP):
         if loiter_min is not None and p["name"] == "loiter":
             p["duration"] = loiter_min * 60
         if v_air_cap is not None and p["name"] == "sprint":
-            # Add `and v_wind_out < -10.0` to keep a strict 10-min sprint at 10 m/s headwind
+            p["max_v_air"] = v_air_cap
             p["min_ground"] = max(1.0, min(p["min_ground"], v_air_cap + v_wind_out))
     return phases
 
